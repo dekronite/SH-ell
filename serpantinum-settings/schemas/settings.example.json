@@ -1,0 +1,141 @@
+{
+  "general": {
+    "language": "en",
+    "avatarPath": "",
+    "muteSfx": false,
+    "sfxVolume": 100,
+    "autoUpdate": true,
+    "quickactions": true,
+    "weatherInterval": 30,
+    "weatherUnit": "metric",
+    "screenshotCaptureOnRelease": false,
+    "location": {
+      "city": "",
+      "latitude": 0,
+      "longitude": 0
+    }
+  },
+  "bar": {
+    "position": "top",
+    "width": 100,
+    "height": 40,
+    "opacity": 100,
+    "style": "fill",
+    "distinctPills": false,
+    "centerByEdges": true,
+    "time": {
+      "format": "HH:mm:ss"
+    },
+    "autohide": false,
+    "autohideTimeout": 1000,
+    "modules": {
+      "left": ["left", "workspaces", "media"],
+      "center": [["timedate", "info", "weather"]],
+      "right": ["tray", ["kb", "wifi", "bt", "vol", "bat"]]
+    }
+  },
+  "theme": {
+    "fontFamily": "Adwaita Mono",
+    "borderRadius": 10,
+    "elementOpacity": 100,
+    "blurBackground": false,
+    "blurStyle": "blur",
+    "activePreset": "Matugen",
+    "matugen": true,
+    "mode": "dark",
+    "apps": ["cava", "gtk", "kitty", "qt"]
+  },
+  "audio": {
+    "preset": "Flat",
+    "bands": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "balance": 0.0,
+    "mono": false,
+    "swap": false,
+    "dynamics": "off",
+    "dyneq": false
+  },
+  "idle": {
+    "enabled": true,
+    "manualInhibit": false,
+    "lockOnSleep": true,
+    "actions": {
+      "dim": { "id": "dim", "timeout": 150, "enabled": true, "respectInhibitors": true, "mprisInhibit": true, "command": "", "resumeCommand": "", "isCustom": false },
+      "lock": { "id": "lock", "timeout": 300, "enabled": true, "respectInhibitors": true, "mprisInhibit": true, "warningTimeout": 10, "command": "", "resumeCommand": "", "isCustom": false },
+      "dpms": { "id": "dpms", "timeout": 450, "enabled": true, "respectInhibitors": true, "mprisInhibit": true, "command": "", "resumeCommand": "", "isCustom": false },
+      "suspend": { "id": "suspend", "timeout": 600, "enabled": true, "respectInhibitors": true, "mprisInhibit": true, "warningTimeout": 30, "command": "", "resumeCommand": "", "isCustom": false }
+    },
+    "customActions": []
+  },
+  "notifications": {
+    "dnd": false,
+    "position": "top right",
+    "horizontalPosition": 95,
+    "verticalPosition": 5,
+    "sound": true,
+    "soundFile": "",
+    "showEmptyGraphic": true,
+    "rightClickClose": true,
+    "timeoutLow": 5,
+    "timeoutNormal": 5,
+    "timeoutCritical": 15,
+    "overrideAppTimeouts": false
+  },
+  "display": {
+    "monitors": {
+      "eDP-1": {
+        "enabled": false,
+        "auto": false,
+        "temperature": 50,
+        "scale": 1.0
+      }
+    }
+  },
+  "dock": {
+    "enabled": true,
+    "position": "bottom",
+    "onTop": true,
+    "elementSize": 44,
+    "floating": false,
+    "background": true,
+    "exclusive": false,
+    "autohide": false,
+    "smartAutohide": true,
+    "autohideTimeout": 1000,
+    "apps": [
+      { "name": "Kitty", "comment": "Fast, feature-rich, GPU based terminal", "desktop_id": "kitty", "icon": "kitty" },
+      { "name": "Files", "comment": "Access and organize files", "desktop_id": "ski", "icon": "ski" }
+    ],
+    "overrideBoundsCorrection": false,
+    "enableScrolling": false,
+    "visibleElements": 7,
+    "hoverScale": 120,
+    "cascadeScale": false,
+    "iconsOnly": false,
+    "focusRunning": true,
+    "showRunningIndicators": true,
+    "showRunningApps": false,
+    "runningScope": "auto"
+  },
+  "launcher": {
+    "position": "top",
+    "width": 600,
+    "itemCount": 6,
+    "terminalCommand": "kitty -e",
+    "smartRanking": true,
+    "searchProvider": "duckduckgo",
+    "appLayout": "list",
+    "gridShowNames": true,
+    "gridRows": 3,
+    "gridColumns": 5
+  },
+  "osd": {
+    "horizontalPosition": 50,
+    "verticalPosition": 90,
+    "orientation": "horizontal",
+    "showCapsLock": true,
+    "showNumLock": true,
+    "showAirplane": true,
+    "showKeyboardLayout": false,
+    "attachToBar": true
+  }
+}

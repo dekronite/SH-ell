@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://serpantinum.dev/schemas/audio_eq.schema.json",
+  "title": "Serpantinum Audio Equalizer State",
+  "description": "Runtime state JSON used by serpantinum-audio and Serpantinum's music/audio processor UI ($XDG_RUNTIME_DIR/serpantinum/music/eq_state.json).",
+  "type": "object",
+  "required": ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10", "preset", "balance", "mono", "swap", "dynamics", "dyneq"],
+  "properties": {
+    "b1": { "type": ["number", "string"], "description": "31 Hz gain (-12 to +12 dB)" },
+    "b2": { "type": ["number", "string"], "description": "63 Hz gain (-12 to +12 dB)" },
+    "b3": { "type": ["number", "string"], "description": "125 Hz gain (-12 to +12 dB)" },
+    "b4": { "type": ["number", "string"], "description": "250 Hz gain (-12 to +12 dB)" },
+    "b5": { "type": ["number", "string"], "description": "500 Hz gain (-12 to +12 dB)" },
+    "b6": { "type": ["number", "string"], "description": "1 kHz gain (-12 to +12 dB)" },
+    "b7": { "type": ["number", "string"], "description": "2 kHz gain (-12 to +12 dB)" },
+    "b8": { "type": ["number", "string"], "description": "4 kHz gain (-12 to +12 dB)" },
+    "b9": { "type": ["number", "string"], "description": "8 kHz gain (-12 to +12 dB)" },
+    "b10": { "type": ["number", "string"], "description": "16 kHz gain (-12 to +12 dB)" },
+    "preset": { "type": "string", "enum": ["Flat", "Bass", "Treble", "Vocal", "Pop", "Rock", "Jazz", "Classic", "Custom"] },
+    "pending": { "type": "boolean" },
+    "balance": { "type": "number", "minimum": -1.0, "maximum": 1.0 },
+    "mono": { "type": "boolean" },
+    "swap": { "type": "boolean" },
+    "dynamics": { "type": "string", "enum": ["off", "balanced", "night"] },
+    "dyneq": { "type": "boolean" }
+  }
+}
