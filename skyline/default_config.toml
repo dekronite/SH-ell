@@ -1,0 +1,44 @@
+# Skyline widget configuration (~/.config/skyline/config.toml)
+# Colours are hex (#rrggbb). Delete any line to use its built-in default.
+
+[general]
+monitor = -1            # monitor index (0, 1, ...) or -1 to let the compositor choose
+layer = "bottom"        # background | bottom | top | overlay
+anchor = "center"       # center | top | bottom | left | right | top-left | top-right | bottom-left | bottom-right
+margin_top = 0
+margin_right = 0
+margin_bottom = 0
+margin_left = 0
+namespace = "skyline"   # use this name in compositor layer rules (blur, animations)
+time_format = "24h"     # 24h | 12h
+units = "metric"        # metric | imperial
+
+[appearance]
+font_family = "JetBrains Mono"
+font_size = 13
+base_color = "#1e1a29"  # window tint
+opacity = 0.80          # window tint opacity
+panel_opacity = 0.30    # calendar panel darkness
+accent = "#e8e6ee"      # arc, date pill, active forecast pill
+text = "#f4f1fa"
+muted = "#8d86a0"
+border_radius = 22
+panel_radius = 16
+
+[calendar]
+week_starts_monday = true
+show_overflow_days = true
+
+[weather]
+location = ""           # city name; empty = detect from IP address
+# latitude = 54.0       # set both to skip geocoding entirely
+# longitude = -6.0
+refresh_minutes = 20
+step_hours = 3          # spacing of the forecast pills
+
+[keybinds]              # GDK key names; work while the widget has keyboard focus
+close = "Escape"
+prev_month = "Left"
+next_month = "Right"
+prev_day = "Up"
+next_day = "Down"

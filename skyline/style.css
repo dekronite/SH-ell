@@ -1,0 +1,64 @@
+window.skyline { background: transparent; }
+
+.root {
+    background: rgba($base_rgb, $opacity);
+    border-radius: $radiuspx;
+    padding: 22px;
+    color: $text;
+    font-family: "$font", monospace;
+    font-size: $fspx;
+}
+.root label { color: $text; }
+.root .muted { color: $muted; }
+
+.panel {
+    background: rgba(0, 0, 0, $panel_opacity);
+    border-radius: $pradiuspx;
+    padding: 14px;
+}
+
+.nav {
+    background: #0f0c16;
+    color: $text;
+    border: none;
+    border-radius: 9px;
+    box-shadow: none;
+    padding: 4px 10px;
+    min-width: 0;
+    min-height: 0;
+}
+.nav:hover { background: #1c1728; }
+
+.month { font-weight: 700; letter-spacing: 1px; }
+.dow { font-size: 11px; }
+.day { border-radius: 8px; font-weight: 700; }
+.day.muted { opacity: 0.4; }
+.day.today { background: $accent; color: #14101c; opacity: 1; }
+
+.clock { font-size: 54px; font-weight: 800; }
+.date { font-size: 15px; }
+.small { font-size: 11px; }
+
+.big-temp { font-size: 58px; font-weight: 800; }
+.city { font-weight: 700; }
+
+.tile {
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    box-shadow: none;
+    padding: 8px 2px;
+}
+.tile.selected { background: rgba(255, 255, 255, 0.14); }
+.tile-name { font-size: 11px; font-weight: 700; color: $muted; }
+.tile.selected .tile-name { color: $text; }
+.tile-temp { font-size: 12px; font-weight: 700; }
+
+.bar { border-radius: 2px; background: #8d86a0; min-height: 4px; }
+.bar.cold { background: #7cc4f0; }
+.bar.mild { background: #b8b0cc; }
+.bar.warm { background: #f2c27a; }
+
+.metric { background: rgba(15, 12, 22, 0.72); border-radius: 12px; padding: 10px 12px; }
+.metric-value { font-weight: 700; }
+.metric-cap { font-size: 11px; }

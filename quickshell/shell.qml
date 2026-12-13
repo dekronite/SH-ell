@@ -70,6 +70,11 @@ Scope {
             }
 
             Process {
+                id: skylineProc
+                command: ["sh", "-c", "pkill -f /usr/local/bin/skyline || /usr/local/bin/skyline"]
+            }
+
+            Process {
                 id: settingsProc
                 command: ["sh", "-c", "pkill -x serpantinum-settings || serpantinum-settings"]
             }
@@ -181,6 +186,33 @@ Scope {
                     WallpaperMenu {
                         bar: win
                         anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    // Skyline widget toggle
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 28
+                        height: 28
+                        radius: 14
+                        color: skylineMouse.containsMouse ? Theme.surface : "transparent"
+                        border.width: 1
+                        border.color: skylineMouse.containsMouse ? Theme.accent : Theme.muted
+                        Behavior on color { ColorAnimation { duration: 150 } }
+                        Behavior on border.color { ColorAnimation { duration: 150 } }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "◈"
+                            color: Theme.accent
+                            font.pixelSize: 13
+                        }
+
+                        MouseArea {
+                            id: skylineMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: Quickshell.execDetached(["sh", "-c", "pkill -x skyline || pkill -x skyline || /usr/local/bin/skyline"])
+                        }
                     }
 
                     // Settings button: opens serpantinum-settings
