@@ -4,7 +4,7 @@
 [![Quickshell](https://img.shields.io/badge/Quickshell-4B9CD3?style=for-the-badge)](#)
 [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](#)
 
-<h1><em>dekronite SH-ell</em></h1>
+<h1><em>SH-ell</em></h1>
 
 [![Stars](https://img.shields.io/github/stars/dekronite/SH-ell?color=f59e0b&labelColor=1f2937&style=for-the-badge)](https://github.com/dekronite/SH-ell/stargazers)
 [![Forks](https://img.shields.io/github/forks/dekronite/SH-ell?color=64748b&labelColor=1f2937&style=for-the-badge)](https://github.com/dekronite/SH-ell/network/members)
