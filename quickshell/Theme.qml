@@ -57,19 +57,19 @@ Singleton {
 
     Process {
         id: saveProc
-        command: ["sh", "-c", "mkdir -p $HOME/.local/state/rice && echo " + root.index + " > $HOME/.local/state/rice/theme"]
+        command: ["sh", "-c", "mkdir -p $HOME/.local/state/sh-ell && echo " + root.index + " > $HOME/.local/state/sh-ell/theme"]
     }
 
     // writes ~/.config/rofi/colors.rasi so rofi follows the theme
     Process {
         id: applyProc
-        command: ["sh", "-c", "$HOME/.config/quickshell/scripts/apply-theme.sh \"$@\"", "sh",
+        command: ["sh", "-c", Qt.resolvedUrl("scripts/apply-theme.sh").toString().replace("file://", "") + " \"$@\"", "sh",
                   root.t.bg, root.t.surface, root.t.text, root.t.accent, root.t.accent2, root.t.muted]
     }
 
     Process {
         id: loadProc
-        command: ["sh", "-c", "cat $HOME/.local/state/rice/theme 2>/dev/null || echo 0"]
+        command: ["sh", "-c", "cat $HOME/.local/state/sh-ell/theme $HOME/.local/state/rice/theme 2>/dev/null | head -n1 || echo 0"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: {

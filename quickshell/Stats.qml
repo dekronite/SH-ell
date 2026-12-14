@@ -12,7 +12,7 @@ Singleton {
 
     Process {
         id: proc
-        command: ["sh", "-c", "$HOME/.config/quickshell/scripts/stats.sh"]
+        command: ["sh", Qt.resolvedUrl("scripts/stats.sh").toString().replace("file://", "")]
         running: true
         stdout: StdioCollector {
             onStreamFinished: {

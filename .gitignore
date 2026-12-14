@@ -1,3 +1,6 @@
-/target/
+target/
+result
+result-*
 **/*.rs.bk
 *.pkg.tar*
+serpwall.md

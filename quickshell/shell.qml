@@ -10,6 +10,12 @@ Scope {
     SystemClock { id: clock; precision: SystemClock.Minutes }
     PwObjectTracker { objects: [ Pipewire.defaultAudioSink ] }
 
+    Process {
+        id: serpwallDaemon
+        command: ["serpwall", "daemon"]
+        running: true
+    }
+
     // quickshell ipc call theme next / quickshell ipc call wallpaper next
     IpcHandler {
         target: "theme"
@@ -21,30 +27,7 @@ Scope {
         target: "wallpaper"
         function next(): void { Wallpaper.next() }
         function set(path: string): void { Wallpaper.set(path) }
-    }
-
-    // ---------- wallpaper layer ----------
-    Variants {
-        model: Quickshell.screens
-
-        PanelWindow {
-            required property var modelData
-            screen: modelData
-
-            aboveWindows: false
-            exclusionMode: ExclusionMode.Ignore
-            anchors { top: true; bottom: true; left: true; right: true }
-            color: Theme.bg
-
-            Image {
-                anchors.fill: parent
-                source: Wallpaper.current !== "" ? "file://" + Wallpaper.current : ""
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                sourceSize.width: modelData.width
-                sourceSize.height: modelData.height
-            }
-        }
+        function open(): void { Wallpaper.open() }
     }
 
     // ---------- bar ----------
@@ -70,13 +53,8 @@ Scope {
             }
 
             Process {
-                id: skylineProc
-                command: ["sh", "-c", "pkill -f /usr/local/bin/skyline || /usr/local/bin/skyline"]
-            }
-
-            Process {
                 id: settingsProc
-                command: ["sh", "-c", "pkill -x serpantinum-settings || serpantinum-settings"]
+                command: ["sh", "-c", "pkill -x sh-ell-settings || sh-ell-settings"]
             }
 
             Rectangle {
@@ -184,7 +162,6 @@ Scope {
                     }
 
                     WallpaperMenu {
-                        bar: win
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -211,11 +188,12 @@ Scope {
                             id: skylineMouse
                             anchors.fill: parent
                             hoverEnabled: true
-                            onClicked: Quickshell.execDetached(["sh", "-c", "pkill -x skyline || pkill -x skyline || /usr/local/bin/skyline"])
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: Quickshell.execDetached(["sh", "-c", "pkill -x skyline || (command -v skyline >/dev/null 2>&1 && skyline || /usr/local/bin/skyline)"])
                         }
                     }
 
-                    // Settings button: opens serpantinum-settings
+                    // Settings button: opens sh-ell-settings
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 28

@@ -1,11 +1,35 @@
 #!/bin/sh
-# prints: cpu% ram% gpu-temp
-read -r _ u1 n1 s1 i1 w1 q1 sq1 _ < /proc/stat
-sleep 1
-read -r _ u2 n2 s2 i2 w2 q2 sq2 _ < /proc/stat
-busy=$(( (u2+n2+s2+q2+sq2) - (u1+n1+s1+q1+sq1) ))
-total=$(( busy + (i2+w2) - (i1+w1) ))
-if [ "$total" -gt 0 ]; then cpu=$(( busy * 100 / total )); else cpu=0; fi
-ram=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{printf "%d", (t-a)*100/t}' /proc/meminfo)
-gpu=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader 2>/dev/null | head -1)
-echo "${cpu} ${ram} ${gpu:--}"
+# prints: cpu% ram% gpu-temp (no blocking sleep)
+state="${XDG_RUNTIME_DIR:-/tmp}/sh-ell-cpu.prev"
+read -r _ u n s i w q sq _ < /proc/stat
+busy=$((u + n + s + q + sq))
+total=$((busy + i + w))
+
+cpu=0
+if [ -r "$state" ]; then
+    read -r prev_busy prev_total < "$state"
+    db=$((busy - prev_busy))
+    dt=$((total - prev_total))
+    if [ "$dt" -gt 0 ]; then
+        cpu=$((db * 100 / dt))
+    fi
+fi
+printf '%s %s\n' "$busy" "$total" > "$state"
+
+ram=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{if(t>0) printf "%d", (t-a)*100/t; else print 0}' /proc/meminfo)
+
+gpu="-"
+if command -v nvidia-smi >/dev/null 2>&1; then
+    g=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader 2>/dev/null | head -n1)
+    [ -n "$g" ] && gpu="$g"
+else
+    for f in /sys/class/drm/card*/device/hwmon/hwmon*/temp1_input; do
+        if [ -r "$f" ]; then
+            read -r mc < "$f"
+            [ -n "$mc" ] && gpu=$((mc / 1000))
+            break
+        fi
+    done
+fi
+
+echo "${cpu} ${ram} ${gpu}"

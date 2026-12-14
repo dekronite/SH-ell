@@ -15,7 +15,7 @@
 
 <img src="images/shell.png" alt="SH-ell Desktop" width="720">
 
-**A Linux desktop shell I’m building with Quickshell and Rust.**
+**A lightweight, modular Linux desktop shell built with Quickshell, QML, and Rust.**
 
 *Status: working*
 
@@ -25,30 +25,38 @@
 
 ## About
 
-**SH-ell** is a lightweight modular shell that will hopefully work on most wayland compositors. Im making this with **Quickshell, Rust, and QML**.
+**SH-ell** is a lightweight, modular Wayland desktop shell built with **Quickshell, QML, and Rust**, engineered for low memory usage and responsive performance across Wayland compositors (Niri and Hyprland).
 
-It is inspired by serpantinum but our version is lighter on ram usage and more optimised for worse hardware.
+## Components
 
-## Tech Stack
-
-| Layer | Technology | Role |
+| Component | Path | Role |
 | :--- | :--- | :--- |
-| Shell & Windowing | **Quickshell** | Runs the Wayland shell, bar, and panels |
-| Interface | **QML** | Handles the UI, animations, and layouts |
-| Backend | **Rust** | Deals with system stuff, IPC, and the heavier parts |
+| Bar & Shell | [`quickshell/`](quickshell/) | Top bar, themes, stats, and IPC orchestration |
+| Wallpaper Daemon & Picker | [`serpwall/`](serpwall/) | Low-RAM Wayland wallpaper daemon, OpenGL ES 2 carousel picker, and shader transitions |
+| Settings App | [`sh-ell-settings/`](sh-ell-settings/) | Dropdown settings UI for themes, wallpapers, `serpwall` config, audio, and display |
+| Calendar & Weather Widget | [`skyline/`](skyline/) | GTK4 layer-shell dropdown widget |
+| Compositor Configs | [`config/`](config/) | Ready-to-use configs for `hyprland` and `niri` |
+| NixOS Packaging | [`nixos/`](nixos/) | Nix package definitions, NixOS module, and Home Manager module |
 
-## Roadmap
+## Wallpaper & Settings Integration
 
-- [ ] Get the main shell and workspaces to stop breaking
-- [ ] Add widgets like notifications, launchers, and OSDs
-- [ ] Hook up audio, power, network, and compositor stuff
-- [ ] Make settings and themes easier to change
-- [ ] Make it faster and less prone to crashing
-- [ ] Write an install guide and explain the keybindings
-
-## Quick Start (WIP)
+- Quickshell starts `serpwall daemon` automatically and opens the `serpwall` picker from the **Wallpaper** bar button (right-click switches to a random wallpaper).
+- `sh-ell-settings` manages `~/.config/serpwall/config.toml` directly (wallpaper folders, transition effect & duration, animation speed, UI scale/font/online search, blur/shadows/palette colors, carousel card size & slant, thumbnail quality & cache, `on_change` hooks, and keybindings) as well as browsing/applying/favoriting wallpapers.
+- Quickshell `wallpaper` IPC remains available:
 
 ```bash
-git clone [https://github.com/dekronite/SH-ell.git](https://github.com/dekronite/SH-ell.git)
-cd SH-ell
-# Not ready to use yet
+quickshell ipc call wallpaper open
+quickshell ipc call wallpaper next
+quickshell ipc call wallpaper set /path/to/wallpaper.jpg
+```
+
+## Build & Install (Nix / NixOS)
+
+```bash
+nix build .#default          # builds serpwall, sh-ell-settings, skyline, and quickshell assets
+nix build .#serpwall         # build serpwall only
+nix build .#sh-ell-settings  # build settings app only
+nix develop                  # enter dev shell with all Rust & Wayland/GTK4 dependencies
+```
+
+See [`nixos/README.md`](nixos/README.md) for NixOS and Home Manager module usage, and [`config/README.md`](config/README.md) for Niri and Hyprland setup.

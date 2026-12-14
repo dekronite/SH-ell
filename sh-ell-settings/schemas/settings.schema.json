@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sh-ell.dev/schemas/settings.schema.json",
+  "title": "SH-ell Settings Configuration",
+  "description": "Structured JSON configuration for SH-ell, compositor, audio, display, appearance, bar, dock, launcher, OSD, notifications, screenshot, wellbeing, and idle subsystems.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "general": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "language": { "type": "string", "default": "en" },
+        "avatarPath": { "type": "string", "default": "" },
+        "wallpaperDir": { "type": "string", "default": "" },
+        "workspaceCount": { "type": "integer", "minimum": 1, "default": 8 },
+        "muteSfx": { "type": "boolean", "default": false },
+        "sfxVolume": { "type": "integer", "minimum": 0, "maximum": 100, "default": 100 },
+        "screenshotCaptureOnRelease": { "type": "boolean", "default": false },
+        "weatherInterval": { "type": "integer", "minimum": 1, "maximum": 1440, "default": 30 },
+        "weatherUnit": { "type": "string", "enum": ["metric", "imperial", "standard"], "default": "metric" },
+        "quickactions": { "type": "boolean", "default": true },
+        "autoUpdate": { "type": "boolean", "default": true },
+        "dailyPing": { "type": "boolean", "default": true },
+        "openGuideAtStartup": { "type": "boolean", "default": false },
+        "location": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "city": { "type": "string" },
+            "timezone": { "type": "string" },
+            "latitude": { "type": ["number", "string"] },
+            "longitude": { "type": ["number", "string"] }
+          }
+        }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "fontFamily": { "type": "string", "default": "Adwaita Mono" },
+        "borderRadius": { "type": "integer", "minimum": 0, "maximum": 64, "default": 10 },
+        "elementOpacity": { "type": "integer", "minimum": 0, "maximum": 100, "default": 100 },
+        "blurBackground": { "type": "boolean", "default": false },
+        "blurStyle": { "type": "string", "enum": ["blur", "liquid"], "default": "blur" },
+        "christmasDecorations": { "type": "boolean", "default": false },
+        "activePreset": { "type": "string", "default": "Matugen" },
+        "matugen": { "type": "boolean", "default": true },
+        "mode": { "type": "string", "enum": ["dark", "light"], "default": "dark" },
+        "schemeType": { "type": "string", "default": "tonal_spot" },
+        "apps": { "type": "array", "items": { "type": "string" } },
+        "colors": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+        }
+      }
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "auto": { "type": "boolean" },
+        "temperature": { "type": "number", "minimum": 0, "maximum": 10000 },
+        "monitors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "enabled": { "type": "boolean", "default": false },
+              "powerEnabled": { "type": "boolean", "default": true },
+              "scale": { "type": "number", "minimum": 0.5, "maximum": 3.0, "default": 1.0 },
+              "auto": { "type": "boolean", "default": false },
+              "temperature": { "type": "number", "minimum": 0, "maximum": 10000, "default": 50 }
+            }
+          }
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Synchronized SH-ell audio processor preferences (sh-ell-audio)",
+      "properties": {
+        "preset": { "type": "string", "default": "Flat" },
+        "bands": {
+          "type": "array",
+          "minItems": 10,
+          "maxItems": 10,
+          "items": { "type": "number", "minimum": -12, "maximum": 12 }
+        },
+        "balance": { "type": "number", "minimum": -1.0, "maximum": 1.0, "default": 0.0 },
+        "mono": { "type": "boolean", "default": false },
+        "swap": { "type": "boolean", "default": false },
+        "dynamics": { "type": "string", "enum": ["off", "balanced", "night"], "default": "off" },
+        "dyneq": { "type": "boolean", "default": false }
+      }
+    },
+    "bar": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "position": { "type": "string", "enum": ["top", "bottom", "left", "right"], "default": "top" },
+        "monitors": { "type": ["array", "null"], "items": { "type": "string" } },
+        "width": { "type": "integer", "minimum": 5, "maximum": 100, "default": 100 },
+        "height": { "type": "integer", "minimum": 28, "maximum": 48, "default": 40 },
+        "opacity": { "type": "integer", "minimum": 0, "maximum": 100, "default": 100 },
+        "style": { "type": "string", "enum": ["modular", "solid", "fill"], "default": "modular" },
+        "distinctPills": { "type": "boolean", "default": false },
+        "centerByEdges": { "type": "boolean", "default": true },
+        "autohide": { "type": "boolean", "default": false },
+        "autohideTimeout": { "type": "integer", "minimum": 250, "maximum": 10000, "default": 1000 },
+        "time": {
+          "type": "object",
+          "properties": {
+            "format": { "type": "string", "default": "HH:mm:ss" }
+          }
+        },
+        "modules": {
+          "type": "object",
+          "properties": {
+            "left": { "type": "array" },
+            "center": { "type": "array" },
+            "right": { "type": "array" }
+          }
+        }
+      }
+    },
+    "dock": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "position": { "type": "string", "enum": ["bottom", "top", "left", "right"], "default": "bottom" },
+        "onTop": { "type": "boolean", "default": true },
+        "elementSize": { "type": "integer", "minimum": 32, "maximum": 72, "default": 44 },
+        "floating": { "type": "boolean", "default": false },
+        "background": { "type": "boolean", "default": true },
+        "exclusive": { "type": "boolean", "default": false },
+        "autohide": { "type": "boolean", "default": false },
+        "smartAutohide": { "type": "boolean", "default": true },
+        "autohideTimeout": { "type": "integer", "minimum": 250, "maximum": 10000, "default": 1000 },
+        "hoverScale": { "type": "integer", "minimum": 100, "maximum": 160, "default": 120 },
+        "cascadeScale": { "type": "boolean", "default": false },
+        "iconsOnly": { "type": "boolean", "default": false },
+        "enableScrolling": { "type": "boolean", "default": false },
+        "visibleElements": { "type": "integer", "minimum": 1, "maximum": 20, "default": 7 },
+        "focusRunning": { "type": "boolean", "default": true },
+        "showRunningIndicators": { "type": "boolean", "default": true },
+        "showRunningApps": { "type": "boolean", "default": false },
+        "runningScope": { "type": "string", "enum": ["auto", "workspace", "all"], "default": "auto" }
+      }
+    },
+    "launcher": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "position": { "type": "string", "enum": ["top", "bottom", "left", "right", "center"], "default": "top" },
+        "width": { "type": "integer", "minimum": 320, "maximum": 1400, "default": 600 },
+        "itemCount": { "type": "integer", "minimum": 3, "maximum": 15, "default": 6 },
+        "terminalCommand": { "type": "string", "default": "kitty -e" },
+        "smartRanking": { "type": "boolean", "default": true },
+        "searchProvider": { "type": "string", "default": "duckduckgo" },
+        "appLayout": { "type": "string", "enum": ["list", "grid"], "default": "list" },
+        "gridShowNames": { "type": "boolean", "default": true },
+        "gridRows": { "type": "integer", "minimum": 1, "maximum": 10, "default": 3 },
+        "gridColumns": { "type": "integer", "minimum": 1, "maximum": 12, "default": 5 }
+      }
+    },
+    "osd": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "horizontalPosition": { "type": "integer", "minimum": 0, "maximum": 100, "default": 50 },
+        "verticalPosition": { "type": "integer", "minimum": 0, "maximum": 100, "default": 90 },
+        "orientation": { "type": "string", "enum": ["horizontal", "vertical"], "default": "horizontal" },
+        "showCapsLock": { "type": "boolean", "default": true },
+        "showNumLock": { "type": "boolean", "default": true },
+        "showAirplane": { "type": "boolean", "default": true },
+        "showKeyboardLayout": { "type": "boolean", "default": false },
+        "attachToBar": { "type": "boolean", "default": true }
+      }
+    },
+    "notifications": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "dnd": { "type": "boolean", "default": false },
+        "position": { "type": "string", "default": "top right" },
+        "horizontalPosition": { "type": "integer", "minimum": 0, "maximum": 100, "default": 95 },
+        "verticalPosition": { "type": "integer", "minimum": 0, "maximum": 100, "default": 5 },
+        "sound": { "type": "boolean", "default": true },
+        "soundFile": { "type": "string", "default": "" },
+        "showEmptyGraphic": { "type": "boolean", "default": true },
+        "emptyGraphicPath": { "type": "string", "default": "" },
+        "rightClickClose": { "type": "boolean", "default": true },
+        "timeoutLow": { "type": "integer", "minimum": 0, "default": 5 },
+        "timeoutNormal": { "type": "integer", "minimum": 0, "default": 5 },
+        "timeoutCritical": { "type": "integer", "minimum": 0, "default": 15 },
+        "overrideAppTimeouts": { "type": "boolean", "default": false }
+      }
+    },
+    "idle": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "manualInhibit": { "type": "boolean", "default": false },
+        "lockOnSleep": { "type": "boolean", "default": true },
+        "actions": { "type": "object" },
+        "customActions": { "type": "array" }
+      }
+    },
+    "weatherAlerts": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "bluetooth": {
+          "type": "object",
+          "properties": {
+            "pairingAgent": { "type": "boolean", "default": true }
+          }
+        }
+      }
+    },
+    "widgets": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "hideBarInRedactor": { "type": "boolean", "default": false }
+      }
+    },
+    "screenshotDir": { "type": "string", "default": "" },
+    "wallpaperDir": { "type": "string", "default": "" }
+  }
+}

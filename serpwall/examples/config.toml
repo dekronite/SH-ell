@@ -1,0 +1,72 @@
+# serpwall configuration. Every setting is optional; these are the defaults
+# unless a comment says otherwise. Save as ~/.config/serpwall/config.toml
+
+# Folders to scan. Downloads are saved to the first one.
+wallpaper_dirs = ["~/Pictures/Wallpapers"]
+
+# Commands run after every change (none by default).
+on_change = []
+
+# Use another wallpaper program instead of the built-in one.
+# set_command = 'swww img "$WALLPAPER"'
+
+[transition]
+kind = "random" # random none fade wipe circle swipe paint wave blinds clock hex ink
+# duration_ms = 800
+
+[animation]
+speed = 1.0 # 2.0 is twice as fast
+enabled = true
+
+[ui]
+# scale = 1.0          # default: monitor width / 1920
+# font = "JetBrains Mono"
+font_size = 12.0       # the toolbar grows with it
+online_search = true
+close_on_apply = false
+
+[theme]
+base = "#1a1a1a"
+surface0 = "#1f1f1f"
+surface1 = "#2c2c2c"
+surface2 = "#3d3d3d"
+text = "#e6e6e6"
+subtext = "#a6a6a6"
+accent = "#c9c9c9"
+crust = "#141414"
+radius = 8.0
+opacity = 0.55 # toolbar tint over the blur
+blur = true
+shadows = true
+dim = 0.15     # darkens the desktop behind the picker
+
+[layout]
+card_width = 400.0
+card_height = 420.0
+skew = -0.35   # 0 for upright cards
+
+[thumbnails]
+quality = "balanced" # low | balanced | high
+cache_limit_mb = 256
+
+[performance]
+decode_threads = 2
+
+[keys]
+left = ["Left", "h"]
+right = ["Right", "l"]
+first = ["Home"]
+last = ["End"]
+apply = ["Return", "space"]
+close = ["Escape", "q"]
+favorite = ["f"]
+random = ["r"]
+search = ["slash", "ctrl+f"]
+next_filter = ["Tab"]
+previous_filter = ["shift+Tab"]
+
+# Per-wallpaper settings, keyed by file name.
+# [wallpapers."forest.png"]
+# commands = ['notify-send "Forest"']
+# color = "Green"
+# transition = "ink"
