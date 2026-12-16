@@ -221,7 +221,7 @@ pub fn run(job: Job) -> Result<(), String> {
         &qh,
         surface,
         Layer::Background,
-        Some("serpwall-bg"),
+        Some("wallpaper-switcher-bg"),
         Some(&output),
     );
     layer.set_anchor(Anchor::all());
@@ -254,7 +254,7 @@ impl LayerShellHandler for Player {
     ) {
         if self.window.is_none() {
             if let Err(err) = self.setup() {
-                eprintln!("serpwall: {err}");
+                eprintln!("wallpaper-switcher: {err}");
                 std::process::exit(1);
             }
             self.render(qh);

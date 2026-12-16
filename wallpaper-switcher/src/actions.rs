@@ -21,7 +21,7 @@ pub fn run_commands(commands: &[String], wallpaper: &Path, output: &str) -> std:
         OpenOptions::new().create(true).write(true).append(!big).truncate(big).open(&log_path)?;
     let script: String = commands
         .iter()
-        .map(|c| format!("(\n{c}\n) || echo \"serpwall: command exited with $?\" >&2\n"))
+        .map(|c| format!("(\n{c}\n) || echo \"wallpaper-switcher: command exited with $?\" >&2\n"))
         .collect();
     let mut child = Command::new("sh")
         .arg("-c")

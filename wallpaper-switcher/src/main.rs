@@ -11,13 +11,13 @@ mod transition;
 
 use std::path::PathBuf;
 
-const HELP: &str = "serpwall - SH-ell wallpaper switcher for Wayland
+const HELP: &str = "wallpaper-switcher - SH-ell wallpaper switcher for Wayland
 
-  serpwall                        open the picker (run again to close)
-  serpwall daemon                 wallpaper renderer; start it with your compositor
-  serpwall set FILE [-o OUTPUT]   apply a wallpaper and run its commands
-  serpwall random [-o OUTPUT]     apply a random wallpaper
-  serpwall init-config            write an example config";
+  wallpaper-switcher                        open the picker (run again to close)
+  wallpaper-switcher daemon                 wallpaper renderer; start it with your compositor
+  wallpaper-switcher set FILE [-o OUTPUT]   apply a wallpaper and run its commands
+  wallpaper-switcher random [-o OUTPUT]     apply a random wallpaper
+  wallpaper-switcher init-config            write an example config";
 
 fn output_arg(args: &[String]) -> Result<String, String> {
     match args {
@@ -30,7 +30,7 @@ fn output_arg(args: &[String]) -> Result<String, String> {
 fn apply(path: PathBuf, output: &str) -> Result<(), String> {
     let (cfg, warning) = config::Config::load();
     if let Some(w) = warning {
-        eprintln!("serpwall: {w}");
+        eprintln!("wallpaper-switcher: {w}");
     }
     let path = std::path::absolute(path).map_err(|e| e.to_string())?;
     actions::apply(&cfg, &path, output)

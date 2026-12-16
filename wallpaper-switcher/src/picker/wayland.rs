@@ -59,7 +59,6 @@ struct Picker {
     handle: calloop::LoopHandle<'static, Picker>,
     frame_pending: bool,
     exit: bool,
-    /// Prints time-to-first-frame when SERPWALL_TIMING is set.
     started: Option<Instant>,
 }
 
@@ -106,7 +105,7 @@ impl Picker {
                     match Painter::new(self.gpu.gl()) {
                         Ok(p) => self.painter = Some(p),
                         Err(e) => {
-                            eprintln!("serpwall: {e}");
+                            eprintln!("wallpaper-switcher: {e}");
                             self.exit = true;
                         }
                     }
@@ -116,7 +115,7 @@ impl Picker {
                     self.app.opened = Instant::now();
                 }
                 Err(e) => {
-                    eprintln!("serpwall: {e}");
+                    eprintln!("wallpaper-switcher: {e}");
                     self.exit = true;
                 }
             },
@@ -180,7 +179,7 @@ pub fn run(started: Instant) -> Result<(), String> {
     let shell = LayerShell::bind(&globals, &qh).map_err(|_| "compositor lacks wlr-layer-shell")?;
     let surface = compositor.create_surface(&qh);
     let layer =
-        shell.create_layer_surface(&qh, surface, Layer::Overlay, Some("serpwall-picker"), None);
+        shell.create_layer_surface(&qh, surface, Layer::Overlay, Some("wallpaper-switcher-picker"), None);
     layer.set_anchor(Anchor::all());
     layer.set_exclusive_zone(-1);
     layer.set_keyboard_interactivity(KeyboardInteractivity::Exclusive);
@@ -208,7 +207,7 @@ pub fn run(started: Instant) -> Result<(), String> {
         handle: handle.clone(),
         frame_pending: false,
         exit: false,
-        started: std::env::var_os("SERPWALL_TIMING").map(|_| started),
+        started: std::env::var_os("WALLPAPER_SWITCHER_TIMING").map(|_| started),
     };
 
     handle

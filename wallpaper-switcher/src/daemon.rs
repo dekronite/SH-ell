@@ -171,7 +171,7 @@ impl Daemon {
             qh,
             surface,
             Layer::Background,
-            Some("serpwall-bg"),
+            Some("wallpaper-switcher-bg"),
             Some(&output),
         );
         layer.set_anchor(Anchor::all());
@@ -208,7 +208,7 @@ impl Daemon {
                 .spawn();
             match spawned {
                 Ok(c) => screen.video = Some(c),
-                Err(e) => eprintln!("serpwall: video wallpapers need mpvpaper: {e}"),
+                Err(e) => eprintln!("wallpaper-switcher: video wallpapers need mpvpaper: {e}"),
             }
         }
         let (tx, output) = (self.tx.clone(), screen.name.clone());
@@ -238,7 +238,7 @@ impl Daemon {
         pixels: Option<&[u8]>,
     ) -> std::io::Result<Frame> {
         // SAFETY: memfd_create returns a fresh descriptor that the File then owns.
-        let fd = unsafe { libc::memfd_create(c"serpwall".as_ptr(), libc::MFD_CLOEXEC) };
+        let fd = unsafe { libc::memfd_create(c"wallpaper-switcher".as_ptr(), libc::MFD_CLOEXEC) };
         if fd < 0 {
             return Err(std::io::Error::last_os_error());
         }
@@ -266,7 +266,7 @@ impl Daemon {
         let size = self.screens[index].pixels();
         let target = match self.make_frame(qh, size, Some(&pixels)) {
             Ok(f) => f,
-            Err(e) => return eprintln!("serpwall: {e}"),
+            Err(e) => return eprintln!("wallpaper-switcher: {e}"),
         };
         drop(pixels);
         // SAFETY: hands freed decode buffers back to the kernel.
@@ -330,7 +330,7 @@ impl Daemon {
         let mut child = match spawned {
             Ok(c) => c,
             Err(e) => {
-                eprintln!("serpwall: transition skipped: {e}");
+                eprintln!("wallpaper-switcher: transition skipped: {e}");
                 return screen.present(target);
             }
         };
@@ -382,7 +382,7 @@ impl Daemon {
                             p.clear = Some(clear);
                         }
                     }
-                    Err(e) => eprintln!("serpwall: {e}"),
+                    Err(e) => eprintln!("wallpaper-switcher: {e}"),
                 }
             }
             Event::Finished { output, serial } => {
@@ -403,7 +403,7 @@ impl Daemon {
                         self.screens[i].finish();
                         self.start(qh, i, pixels, kind);
                     }
-                    (_, None) => eprintln!("serpwall: could not decode {path}"),
+                    (_, None) => eprintln!("wallpaper-switcher: could not decode {path}"),
                     _ => {} // superseded by a newer request
                 }
             }

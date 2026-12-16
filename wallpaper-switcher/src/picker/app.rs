@@ -656,7 +656,7 @@ impl App {
     }
 
     pub fn show_message(&mut self, text: String) {
-        eprintln!("serpwall: {text}");
+        eprintln!("wallpaper-switcher: {text}");
         self.message = Some(text);
         self.message_id += 1;
         self.dirty = true;

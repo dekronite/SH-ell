@@ -162,15 +162,15 @@ pub fn expand(p: &str) -> PathBuf {
 
 /// `config.toml`, or the older `config.json` if only that exists.
 pub fn config_path() -> PathBuf {
-    let dir = env_dir("XDG_CONFIG_HOME", ".config").join("serpwall");
+    let dir = env_dir("XDG_CONFIG_HOME", ".config").join("wallpaper-switcher");
     let (toml, json) = (dir.join("config.toml"), dir.join("config.json"));
     if !toml.exists() && json.exists() { json } else { toml }
 }
 pub fn state_path() -> PathBuf {
-    env_dir("XDG_STATE_HOME", ".local/state").join("serpwall/state.json")
+    env_dir("XDG_STATE_HOME", ".local/state").join("wallpaper-switcher/state.json")
 }
 pub fn cache_dir() -> PathBuf {
-    env_dir("XDG_CACHE_HOME", ".cache").join("serpwall")
+    env_dir("XDG_CACHE_HOME", ".cache").join("wallpaper-switcher")
 }
 
 impl Config {

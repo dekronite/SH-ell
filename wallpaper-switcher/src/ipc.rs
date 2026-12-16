@@ -17,7 +17,7 @@ pub fn socket(name: &str) -> PathBuf {
     let dir =
         std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
     let display = std::env::var("WAYLAND_DISPLAY").unwrap_or_default().replace('/', "_");
-    dir.join(format!("serpwall-{name}-{display}.sock"))
+    dir.join(format!("wallpaper-switcher-{name}-{display}.sock"))
 }
 
 pub fn send(name: &str, msg: &Msg) -> std::io::Result<()> {

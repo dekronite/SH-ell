@@ -1,5 +1,4 @@
-# serpwall configuration. Every setting is optional; these are the defaults
-# unless a comment says otherwise. Save as ~/.config/serpwall/config.toml
+# wallpaper-switcher configuration (~/.config/wallpaper-switcher/config.toml)
 
 # Folders to scan. Downloads are saved to the first one.
 wallpaper_dirs = ["~/Pictures/Wallpapers"]

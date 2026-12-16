@@ -155,7 +155,7 @@ impl Text {
     pub fn new(wanted: Option<&str>) -> Self {
         let font = find_font(wanted).and_then(|b| FontVec::try_from_vec_and_index(b, 0).ok());
         if font.is_none() {
-            eprintln!("serpwall: no usable font; set ui.font to a .ttf path");
+            eprintln!("wallpaper-switcher: no usable font; set ui.font to a .ttf path");
         }
         Self { font, strings: HashMap::new(), icons: HashMap::new(), scale: 1.0 }
     }

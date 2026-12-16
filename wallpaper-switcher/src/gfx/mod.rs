@@ -90,7 +90,7 @@ impl Gpu {
 
     pub fn swap(&self, win: &Window) {
         if let Err(e) = self.egl.swap_buffers(self.display, win.surface) {
-            eprintln!("serpwall: swap failed: {e}");
+            eprintln!("wallpaper-switcher: swap failed: {e}");
         }
     }
 

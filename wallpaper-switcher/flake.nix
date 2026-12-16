@@ -1,5 +1,5 @@
 {
-  description = "serpwall - SH-ell wallpaper switcher for Wayland";
+  description = "wallpaper-switcher - SH-ell wallpaper switcher for Wayland";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -11,7 +11,7 @@
     {
       packages = forAll (pkgs: {
         default = pkgs.rustPlatform.buildRustPackage {
-          pname = "serpwall";
+          pname = "wallpaper-switcher";
           version = "0.1.0";
           src = self;
           cargoLock.lockFile = ./Cargo.lock;
@@ -23,15 +23,15 @@
           # The tools are suffixed: your own versions on PATH take priority.
           # For video wallpapers also install pkgs.mpvpaper.
           postFixup = ''
-            patchelf --add-rpath ${pkgs.lib.makeLibraryPath [ pkgs.libGL pkgs.wayland ]} $out/bin/serpwall
-            wrapProgram $out/bin/serpwall --suffix PATH : ${
+            patchelf --add-rpath ${pkgs.lib.makeLibraryPath [ pkgs.libGL pkgs.wayland ]} $out/bin/wallpaper-switcher
+            wrapProgram $out/bin/wallpaper-switcher --suffix PATH : ${
               pkgs.lib.makeBinPath [ pkgs.curl pkgs.ffmpeg-headless pkgs.fontconfig ]
             }
           '';
 
           meta = {
             license = pkgs.lib.licenses.agpl3Only;
-            mainProgram = "serpwall";
+            mainProgram = "wallpaper-switcher";
             platforms = pkgs.lib.platforms.linux;
           };
         };
