@@ -12,13 +12,13 @@ pub const TRANSITION_KINDS: &[&str] = &[
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
-pub enum SerpwallQuality {
+pub enum WallpaperQuality {
     Low,
     Balanced,
     High,
 }
 
-impl SerpwallQuality {
+impl WallpaperQuality {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Low => "low",
@@ -37,28 +37,28 @@ impl SerpwallQuality {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
-pub struct SerpwallConfig {
+pub struct WallpaperSwitcherConfig {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wallpaper_dir: Option<String>,
     pub wallpaper_dirs: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub set_command: Option<String>,
     pub on_change: Vec<String>,
-    pub transition: SerpwallTransition,
-    pub animation: SerpwallAnimation,
-    pub ui: SerpwallUi,
-    pub theme: SerpwallTheme,
-    pub layout: SerpwallLayout,
-    pub thumbnails: SerpwallThumbnails,
-    pub performance: SerpwallPerformance,
-    pub keys: SerpwallKeys,
+    pub transition: WallpaperTransition,
+    pub animation: WallpaperAnimation,
+    pub ui: WallpaperUi,
+    pub theme: WallpaperTheme,
+    pub layout: WallpaperLayout,
+    pub thumbnails: WallpaperThumbnails,
+    pub performance: WallpaperPerformance,
+    pub keys: WallpaperKeys,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
-    pub wallpapers: BTreeMap<String, SerpwallMeta>,
+    pub wallpapers: BTreeMap<String, WallpaperMeta>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
-pub struct SerpwallTransition {
+pub struct WallpaperTransition {
     pub kind: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub duration_ms: Option<u64>,
@@ -66,14 +66,14 @@ pub struct SerpwallTransition {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
-pub struct SerpwallAnimation {
+pub struct WallpaperAnimation {
     pub speed: f32,
     pub enabled: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
-pub struct SerpwallUi {
+pub struct WallpaperUi {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub scale: Option<f32>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -85,7 +85,7 @@ pub struct SerpwallUi {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
-pub struct SerpwallTheme {
+pub struct WallpaperTheme {
     pub base: String,
     pub surface0: String,
     pub surface1: String,
@@ -103,7 +103,7 @@ pub struct SerpwallTheme {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
-pub struct SerpwallLayout {
+pub struct WallpaperLayout {
     pub card_width: f32,
     pub card_height: f32,
     pub skew: f32,
@@ -111,20 +111,20 @@ pub struct SerpwallLayout {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
-pub struct SerpwallThumbnails {
-    pub quality: SerpwallQuality,
+pub struct WallpaperThumbnails {
+    pub quality: WallpaperQuality,
     pub cache_limit_mb: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
-pub struct SerpwallPerformance {
+pub struct WallpaperPerformance {
     pub decode_threads: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
-pub struct SerpwallKeys {
+pub struct WallpaperKeys {
     pub left: Vec<String>,
     pub right: Vec<String>,
     pub first: Vec<String>,
@@ -140,7 +140,7 @@ pub struct SerpwallKeys {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 #[serde(default)]
-pub struct SerpwallMeta {
+pub struct WallpaperMeta {
     pub commands: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
@@ -148,45 +148,45 @@ pub struct SerpwallMeta {
     pub transition: Option<String>,
 }
 
-impl Default for SerpwallConfig {
+impl Default for WallpaperSwitcherConfig {
     fn default() -> Self {
         Self {
             wallpaper_dir: None,
             wallpaper_dirs: vec!["~/Pictures/Wallpapers".into()],
             set_command: None,
             on_change: Vec::new(),
-            transition: SerpwallTransition::default(),
-            animation: SerpwallAnimation::default(),
-            ui: SerpwallUi::default(),
-            theme: SerpwallTheme::default(),
-            layout: SerpwallLayout::default(),
-            thumbnails: SerpwallThumbnails::default(),
-            performance: SerpwallPerformance::default(),
-            keys: SerpwallKeys::default(),
+            transition: WallpaperTransition::default(),
+            animation: WallpaperAnimation::default(),
+            ui: WallpaperUi::default(),
+            theme: WallpaperTheme::default(),
+            layout: WallpaperLayout::default(),
+            thumbnails: WallpaperThumbnails::default(),
+            performance: WallpaperPerformance::default(),
+            keys: WallpaperKeys::default(),
             wallpapers: BTreeMap::new(),
         }
     }
 }
 
-impl Default for SerpwallTransition {
+impl Default for WallpaperTransition {
     fn default() -> Self {
         Self { kind: "random".into(), duration_ms: None }
     }
 }
 
-impl Default for SerpwallAnimation {
+impl Default for WallpaperAnimation {
     fn default() -> Self {
         Self { speed: 1.0, enabled: true }
     }
 }
 
-impl Default for SerpwallUi {
+impl Default for WallpaperUi {
     fn default() -> Self {
         Self { scale: None, font: None, font_size: 12.0, online_search: true, close_on_apply: false }
     }
 }
 
-impl Default for SerpwallTheme {
+impl Default for WallpaperTheme {
     fn default() -> Self {
         Self {
             base: "#1a1a1a".into(),
@@ -206,19 +206,19 @@ impl Default for SerpwallTheme {
     }
 }
 
-impl Default for SerpwallLayout {
+impl Default for WallpaperLayout {
     fn default() -> Self {
         Self { card_width: 400.0, card_height: 420.0, skew: -0.35 }
     }
 }
 
-impl Default for SerpwallThumbnails {
+impl Default for WallpaperThumbnails {
     fn default() -> Self {
-        Self { quality: SerpwallQuality::Balanced, cache_limit_mb: 256 }
+        Self { quality: WallpaperQuality::Balanced, cache_limit_mb: 256 }
     }
 }
 
-impl Default for SerpwallPerformance {
+impl Default for WallpaperPerformance {
     fn default() -> Self {
         Self { decode_threads: 2 }
     }
@@ -228,7 +228,7 @@ fn sv(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| (*s).to_string()).collect()
 }
 
-impl Default for SerpwallKeys {
+impl Default for WallpaperKeys {
     fn default() -> Self {
         Self {
             left: sv(&["Left", "h"]),
@@ -247,7 +247,7 @@ impl Default for SerpwallKeys {
 }
 
 pub fn config_dir() -> PathBuf {
-    dirs::config_dir().unwrap_or_else(|| PathBuf::from("/tmp")).join("serpwall")
+    dirs::config_dir().unwrap_or_else(|| PathBuf::from("/tmp")).join("wallpaper-switcher")
 }
 
 pub fn toml_config_path() -> PathBuf {
@@ -262,14 +262,14 @@ pub fn state_path() -> PathBuf {
     dirs::state_dir()
         .or_else(|| dirs::home_dir().map(|h| h.join(".local/state")))
         .unwrap_or_else(|| PathBuf::from("/tmp"))
-        .join("serpwall/state.json")
+        .join("wallpaper-switcher/state.json")
 }
 
 pub fn cache_dir() -> PathBuf {
     dirs::cache_dir()
         .or_else(|| dirs::home_dir().map(|h| h.join(".cache")))
         .unwrap_or_else(|| PathBuf::from("/tmp"))
-        .join("serpwall")
+        .join("wallpaper-switcher")
 }
 
 pub fn expand_path(p: &str) -> PathBuf {
@@ -283,7 +283,7 @@ pub fn expand_path(p: &str) -> PathBuf {
     }
 }
 
-impl SerpwallConfig {
+impl WallpaperSwitcherConfig {
     pub fn normalize(&mut self) {
         if let Some(single) = self.wallpaper_dir.take() {
             let trimmed = single.trim();
@@ -408,13 +408,13 @@ pub struct WallpaperEntry {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(default)]
-pub struct SerpwallState {
+pub struct WallpaperSwitcherState {
     pub current: HashMap<String, String>,
     pub history: Vec<String>,
     pub favorites: Vec<String>,
 }
 
-impl SerpwallState {
+impl WallpaperSwitcherState {
     pub fn load() -> Self {
         fs::read(state_path())
             .ok()
@@ -476,7 +476,7 @@ pub fn clear_thumbnail_cache() -> Result<(usize, u64), String> {
     Ok((count, bytes))
 }
 
-pub fn spawn_serpwall_watcher() -> Option<(Vec<RecommendedWatcher>, mpsc::Receiver<()>)> {
+pub fn spawn_wallpaper_watcher() -> Option<(Vec<RecommendedWatcher>, mpsc::Receiver<()>)> {
     let (tx, rx) = mpsc::channel();
     let mut watchers = Vec::new();
     for dir in [config_dir(), state_path().parent()?.to_path_buf()] {
@@ -503,7 +503,7 @@ mod tests {
 
     #[test]
     fn roundtrip_toml_and_normalize() {
-        let mut cfg = SerpwallConfig::default();
+        let mut cfg = WallpaperSwitcherConfig::default();
         cfg.wallpaper_dir = Some("~/Wallpapers".into());
         cfg.wallpaper_dirs = vec!["~/Pictures/Wallpapers".into(), "".into()];
         cfg.ui.font = Some("   ".into());
@@ -520,7 +520,7 @@ mod tests {
         assert_eq!(cfg.layout.skew, -0.6);
 
         let serialized = toml::to_string_pretty(&cfg).unwrap();
-        let parsed: SerpwallConfig = toml::from_str(&serialized).unwrap();
+        let parsed: WallpaperSwitcherConfig = toml::from_str(&serialized).unwrap();
         assert_eq!(cfg, parsed);
     }
 
@@ -530,4 +530,3 @@ mod tests {
         assert!(presets.len() >= 10, "expected bundled themes to load, got {}", presets.len());
     }
 }
-

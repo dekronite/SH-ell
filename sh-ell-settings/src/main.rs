@@ -1,21 +1,21 @@
 mod anim;
 mod config;
 mod ipc;
-mod serpwall_cfg;
 mod theme;
+mod wallpaper_cfg;
 mod widgets;
 
 use anim::{out_cubic, out_expo, AnimBank};
 use config::{load_config, save_config_atomic, spawn_config_watcher, ShEllConfig};
 use eframe::egui::{self, Align2, Color32, CornerRadius, Id, Pos2, Rect, Sense, Stroke, Vec2};
 use notify::RecommendedWatcher;
-use serpwall_cfg::{
-    clear_thumbnail_cache, spawn_serpwall_watcher, SerpwallConfig, SerpwallQuality, SerpwallState,
-    WallpaperEntry, TRANSITION_KINDS,
-};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 use theme::{load_theme_presets, resolve_palette, ThemePalette, ThemePreset};
+use wallpaper_cfg::{
+    clear_thumbnail_cache, spawn_wallpaper_watcher, WallpaperEntry, WallpaperQuality,
+    WallpaperSwitcherConfig, WallpaperSwitcherState, TRANSITION_KINDS,
+};
 use widgets::{
     alpha_c, blob_divider, body_font, icon_font, settings_blob, settings_color_hex,
     settings_dropdown, settings_group_id, settings_row, settings_slider, settings_toggle,
@@ -120,15 +120,15 @@ impl Tab {
 
 struct SettingsApp {
     cfg: ShEllConfig,
-    serpwall: SerpwallConfig,
-    serpwall_state: SerpwallState,
+    wallpaper_cfg: WallpaperSwitcherConfig,
+    wallpaper_state: WallpaperSwitcherState,
     presets: Vec<ThemePreset>,
     wallpapers: Vec<WallpaperEntry>,
     wallpaper_filter: String,
     active_wallpaper: String,
     new_dir_input: String,
     new_cmd_input: String,
-    serpwall_dirty_at: Option<Instant>,
+    wp_dirty_at: Option<Instant>,
     status_msg: Option<(String, Instant)>,
     active_tab: Tab,
     sub_tab: usize,
@@ -137,8 +137,8 @@ struct SettingsApp {
     anim: AnimBank,
     _watcher: Option<RecommendedWatcher>,
     watch_rx: Option<mpsc::Receiver<()>>,
-    _serp_watchers: Option<Vec<RecommendedWatcher>>,
-    serp_watch_rx: Option<mpsc::Receiver<()>>,
+    _wp_watchers: Option<Vec<RecommendedWatcher>>,
+    wp_watch_rx: Option<mpsc::Receiver<()>>,
 }
 
 impl SettingsApp {
@@ -151,29 +151,29 @@ impl SettingsApp {
                 cfg.theme.active_preset = p.name.clone();
             }
         }
-        let serpwall = SerpwallConfig::load();
-        let serpwall_state = SerpwallState::load();
-        let wallpapers = serpwall.list_wallpapers();
-        let active_wallpaper = serpwall_state.active_path();
+        let wallpaper_cfg = WallpaperSwitcherConfig::load();
+        let wallpaper_state = WallpaperSwitcherState::load();
+        let wallpapers = wallpaper_cfg.list_wallpapers();
+        let active_wallpaper = wallpaper_state.active_path();
         let (watcher, watch_rx) = match spawn_config_watcher() {
             Some((w, r)) => (Some(w), Some(r)),
             None => (None, None),
         };
-        let (serp_watchers, serp_watch_rx) = match spawn_serpwall_watcher() {
+        let (wp_watchers, wp_watch_rx) = match spawn_wallpaper_watcher() {
             Some((w, r)) => (Some(w), Some(r)),
             None => (None, None),
         };
         Self {
             cfg,
-            serpwall,
-            serpwall_state,
+            wallpaper_cfg,
+            wallpaper_state,
             presets,
             wallpapers,
             wallpaper_filter: String::new(),
             active_wallpaper,
             new_dir_input: String::new(),
             new_cmd_input: String::new(),
-            serpwall_dirty_at: None,
+            wp_dirty_at: None,
             status_msg: None,
             active_tab: Tab::Theme,
             sub_tab: 0,
@@ -182,8 +182,8 @@ impl SettingsApp {
             anim: AnimBank::default(),
             _watcher: watcher,
             watch_rx,
-            _serp_watchers: serp_watchers,
-            serp_watch_rx,
+            _wp_watchers: wp_watchers,
+            wp_watch_rx,
         }
     }
 
@@ -191,29 +191,29 @@ impl SettingsApp {
         self.status_msg = Some((msg.into(), Instant::now()));
     }
 
-    fn mark_serpwall_dirty(&mut self) {
-        self.serpwall_dirty_at = Some(Instant::now());
+    fn mark_wp_dirty(&mut self) {
+        self.wp_dirty_at = Some(Instant::now());
     }
 
-    fn flush_serpwall_now(&mut self) {
-        self.serpwall_dirty_at = None;
-        match self.serpwall.save() {
-            Ok(()) => self.set_status("Saved ~/.config/serpwall/config.toml"),
-            Err(e) => self.set_status(format!("Error saving serpwall config: {e}")),
+    fn flush_wp_now(&mut self) {
+        self.wp_dirty_at = None;
+        match self.wallpaper_cfg.save() {
+            Ok(()) => self.set_status("Saved ~/.config/wallpaper-switcher/config.toml"),
+            Err(e) => self.set_status(format!("Error saving wallpaper-switcher config: {e}")),
         }
     }
 
     fn refresh_wallpapers(&mut self) {
-        self.serpwall_state = SerpwallState::load();
-        self.active_wallpaper = self.serpwall_state.active_path();
-        self.wallpapers = self.serpwall.list_wallpapers();
+        self.wallpaper_state = WallpaperSwitcherState::load();
+        self.active_wallpaper = self.wallpaper_state.active_path();
+        self.wallpapers = self.wallpaper_cfg.list_wallpapers();
     }
 }
 
 impl Drop for SettingsApp {
     fn drop(&mut self) {
-        if self.serpwall_dirty_at.is_some() {
-            let _ = self.serpwall.save();
+        if self.wp_dirty_at.is_some() {
+            let _ = self.wallpaper_cfg.save();
         }
     }
 }
@@ -281,24 +281,24 @@ impl eframe::App for SettingsApp {
                 }
             }
         }
-        if let Some(rx) = &self.serp_watch_rx {
+        if let Some(rx) = &self.wp_watch_rx {
             let mut ch = false;
             while rx.try_recv().is_ok() {
                 ch = true;
             }
             if ch {
-                if self.serpwall_dirty_at.is_none() {
-                    let loaded = SerpwallConfig::load();
-                    if loaded != self.serpwall {
-                        self.serpwall = loaded;
+                if self.wp_dirty_at.is_none() {
+                    let loaded = WallpaperSwitcherConfig::load();
+                    if loaded != self.wallpaper_cfg {
+                        self.wallpaper_cfg = loaded;
                     }
                 }
                 self.refresh_wallpapers();
             }
         }
-        if let Some(t) = self.serpwall_dirty_at {
+        if let Some(t) = self.wp_dirty_at {
             if t.elapsed() >= Duration::from_millis(250) {
-                self.flush_serpwall_now();
+                self.flush_wp_now();
             } else {
                 ctx.request_repaint_after(Duration::from_millis(80));
             }
@@ -537,7 +537,7 @@ impl eframe::App for SettingsApp {
                     match self.active_tab {
                         Tab::Theme => match self.sub_tab {
                             1 => self.render_wallpapers(ui, &pal, r, &hl),
-                            2 => self.render_serpwall_config(ui, &pal, r, dt, &hl),
+                            2 => self.render_wallpaper_switcher_config(ui, &pal, r, dt, &hl),
                             _ => self.render_theme_appearance(ui, &pal, r, dt, &hl, &mut dirty_shell),
                         },
                         Tab::General => {
@@ -599,7 +599,7 @@ impl eframe::App for SettingsApp {
                                         "info",
                                         self.active_tab.icon(),
                                         "SH-ell Settings",
-                                        "Synced with ~/.config/sh-ell/settings.json, ~/.config/serpwall/config.toml & Quickshell",
+                                        "Synced with ~/.config/sh-ell/settings.json, ~/.config/wallpaper-switcher/config.toml & Quickshell",
                                         &hl,
                                     ),
                                     |ui| {
@@ -644,7 +644,7 @@ impl SettingsApp {
                 "Quickshell Bar & Shell Themes",
                 Tab::Theme,
                 0,
-                "Mojave Night, Tokyo Ghoul, Dracula, Frostwood, Catppuccin, Sync Serpwall",
+                "Mojave Night, Tokyo Ghoul, Dracula, Frostwood, Catppuccin, Sync Wallpaper Switcher",
             ),
             (
                 "wp_list",
@@ -655,49 +655,49 @@ impl SettingsApp {
             ),
             (
                 "sw_dirs",
-                "Serpwall Wallpaper Directories",
+                "Wallpaper Directories",
                 Tab::Theme,
                 2,
                 "Folders to scan for wallpapers, on_change commands, set_command",
             ),
             (
                 "sw_transition",
-                "Serpwall Transitions & Animations",
+                "Wallpaper Transitions & Animations",
                 Tab::Theme,
                 2,
                 "fade, wipe, circle, swipe, paint, wave, blinds, clock, hex, ink, speed",
             ),
             (
                 "sw_ui",
-                "Serpwall Picker UI & Online Search",
+                "Wallpaper Picker UI & Online Search",
                 Tab::Theme,
                 2,
                 "Wallhaven online search, close on apply, font size, UI scale",
             ),
             (
                 "sw_theme",
-                "Serpwall Blur, Shadows & Palette",
+                "Wallpaper Picker Blur, Shadows & Palette",
                 Tab::Theme,
                 2,
                 "Toolbar blur, card shadows, opacity, dim, border radius, hex colors",
             ),
             (
                 "sw_layout",
-                "Serpwall Carousel Layout",
+                "Wallpaper Carousel Layout",
                 Tab::Theme,
                 2,
                 "Card width, card height, skew slant",
             ),
             (
                 "sw_thumbs",
-                "Serpwall Thumbnails & Performance",
+                "Wallpaper Thumbnails & Performance",
                 Tab::Theme,
                 2,
                 "Thumbnail quality low balanced high, cache limit, decode threads",
             ),
             (
                 "sw_keys",
-                "Serpwall Keybindings",
+                "Wallpaper Picker Keybindings",
                 Tab::Theme,
                 2,
                 "Customize left, right, apply, close, favorite, random, search shortcuts",
@@ -767,9 +767,9 @@ impl SettingsApp {
                     .color(pal.text),
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button("Sync Active Theme to Serpwall").clicked() {
-                    pal.apply_to_serpwall(&mut self.serpwall.theme);
-                    self.flush_serpwall_now();
+                if ui.button("Sync Active Theme to Switcher").clicked() {
+                    pal.apply_to_wallpaper_switcher(&mut self.wallpaper_cfg.theme);
+                    self.flush_wp_now();
                 }
             });
         });
@@ -783,8 +783,8 @@ impl SettingsApp {
                 rp(
                     "sync_sw",
                     "\u{f03d8}",
-                    "Auto-sync Theme to Serpwall",
-                    "Automatically apply selected SH-ell theme colors to ~/.config/serpwall/config.toml",
+                    "Auto-sync Theme to Wallpaper Switcher",
+                    "Apply selected SH-ell theme colors to ~/.config/wallpaper-switcher/config.toml",
                     hl,
                 ),
                 |ui| {
@@ -793,13 +793,13 @@ impl SettingsApp {
                         &mut self.anim,
                         pal,
                         "sync_sw_tgl",
-                        &mut self.cfg.theme.sync_serpwall,
+                        &mut self.cfg.theme.sync_wallpaper_switcher,
                         dt,
                     ) {
                         *dirty_shell = true;
-                        if self.cfg.theme.sync_serpwall {
-                            pal.apply_to_serpwall(&mut self.serpwall.theme);
-                            self.flush_serpwall_now();
+                        if self.cfg.theme.sync_wallpaper_switcher {
+                            pal.apply_to_wallpaper_switcher(&mut self.wallpaper_cfg.theme);
+                            self.flush_wp_now();
                         }
                     }
                 },
@@ -826,9 +826,9 @@ impl SettingsApp {
                             ipc::set_quickshell_theme(idx);
                             self.refresh_wallpapers();
                         }
-                        if self.cfg.theme.sync_serpwall {
-                            new_pal.apply_to_serpwall(&mut self.serpwall.theme);
-                            self.flush_serpwall_now();
+                        if self.cfg.theme.sync_wallpaper_switcher {
+                            new_pal.apply_to_wallpaper_switcher(&mut self.wallpaper_cfg.theme);
+                            self.flush_wp_now();
                         }
                         *dirty_shell = true;
                     }
@@ -846,7 +846,7 @@ impl SettingsApp {
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.button("Open Picker").clicked() {
-                    ipc::open_serpwall_picker();
+                    ipc::open_wallpaper_picker();
                 }
                 if ui.button("Random").clicked() {
                     ipc::next_wallpaper();
@@ -879,7 +879,7 @@ impl SettingsApp {
 
         settings_blob(ui, pal, r, 1.0, |ui| {
             if filtered.is_empty() {
-                let dirs_desc = self.serpwall.wallpaper_dirs.join(", ");
+                let dirs_desc = self.wallpaper_cfg.wallpaper_dirs.join(", ");
                 settings_row(
                     ui,
                     pal,
@@ -895,14 +895,14 @@ impl SettingsApp {
                     }
                     let full = wp.path.to_string_lossy().to_string();
                     let is_cur = full == self.active_wallpaper;
-                    let is_fav = self.serpwall_state.is_favorite(&wp.path);
+                    let is_fav = self.wallpaper_state.is_favorite(&wp.path);
                     let title = if wp.video {
                         format!("{} [video]", wp.name)
                     } else {
                         wp.name.clone()
                     };
                     let desc = if is_cur {
-                        "Active wallpaper (managed by serpwall)"
+                        "Active wallpaper (managed by wallpaper-switcher)"
                     } else {
                         "Click Apply to switch wallpaper"
                     };
@@ -919,8 +919,8 @@ impl SettingsApp {
                                     ipc::set_wallpaper(&full);
                                 }
                                 if ui.button(if is_fav { "★" } else { "☆" }).clicked() {
-                                    self.serpwall_state.toggle_favorite(&wp.path);
-                                    let _ = self.serpwall_state.save();
+                                    self.wallpaper_state.toggle_favorite(&wp.path);
+                                    let _ = self.wallpaper_state.save();
                                 }
                             });
                         },
@@ -930,7 +930,7 @@ impl SettingsApp {
         });
     }
 
-    fn render_serpwall_config(
+    fn render_wallpaper_switcher_config(
         &mut self,
         ui: &mut egui::Ui,
         pal: &ThemePalette,
@@ -940,32 +940,31 @@ impl SettingsApp {
     ) {
         ui.horizontal(|ui| {
             ui.label(
-                egui::RichText::new("Serpwall Switcher Configuration")
+                egui::RichText::new("Wallpaper Switcher Configuration")
                     .font(body_font(20.0))
                     .strong()
                     .color(pal.text),
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button("Open Serpwall").clicked() {
-                    if self.serpwall_dirty_at.is_some() {
-                        self.flush_serpwall_now();
+                if ui.button("Open Picker").clicked() {
+                    if self.wp_dirty_at.is_some() {
+                        self.flush_wp_now();
                     }
-                    ipc::open_serpwall_picker();
+                    ipc::open_wallpaper_picker();
                 }
                 if ui.button("Save Now").clicked() {
-                    self.flush_serpwall_now();
+                    self.flush_wp_now();
                 }
                 if ui.button("Reset Defaults").clicked() {
-                    let preserved = std::mem::take(&mut self.serpwall.wallpapers);
-                    self.serpwall = SerpwallConfig::default();
-                    self.serpwall.wallpapers = preserved;
-                    self.flush_serpwall_now();
+                    let preserved = std::mem::take(&mut self.wallpaper_cfg.wallpapers);
+                    self.wallpaper_cfg = WallpaperSwitcherConfig::default();
+                    self.wallpaper_cfg.wallpapers = preserved;
+                    self.flush_wp_now();
                     self.refresh_wallpapers();
                 }
             });
         });
 
-        // 1. Folders & Commands
         settings_blob(ui, pal, r, 1.0, |ui| {
             settings_row(
                 ui,
@@ -976,15 +975,15 @@ impl SettingsApp {
                     "sw_dirs",
                     "\u{f024b}",
                     "Wallpaper Directories",
-                    "Folders scanned by serpwall (first directory receives online downloads)",
+                    "Folders scanned by wallpaper-switcher (first directory receives online downloads)",
                     hl,
                 ),
                 |ui| {
                     ui.horizontal(|ui| {
                         if ui.button("Add").clicked() && !self.new_dir_input.trim().is_empty() {
-                            self.serpwall.wallpaper_dirs.push(self.new_dir_input.trim().to_string());
+                            self.wallpaper_cfg.wallpaper_dirs.push(self.new_dir_input.trim().to_string());
                             self.new_dir_input.clear();
-                            self.flush_serpwall_now();
+                            self.flush_wp_now();
                             self.refresh_wallpapers();
                         }
                         ui.add(
@@ -996,30 +995,30 @@ impl SettingsApp {
                 },
             );
             let mut remove_dir: Option<usize> = None;
-            let len = self.serpwall.wallpaper_dirs.len();
+            let len = self.wallpaper_cfg.wallpaper_dirs.len();
             for i in 0..len {
                 blob_divider(ui, pal);
-                let mut val = self.serpwall.wallpaper_dirs[i].clone();
+                let mut val = self.wallpaper_cfg.wallpaper_dirs[i].clone();
                 settings_row(ui, pal, r, 1.0, rp("sw_dir_item", "", &format!("Folder {}", i + 1), "", hl), |ui| {
                     ui.horizontal(|ui| {
                         if len > 1 && ui.button("Remove").clicked() {
                             remove_dir = Some(i);
                         }
                         if ui.add(egui::TextEdit::singleline(&mut val).desired_width(220.0)).changed() {
-                            self.serpwall.wallpaper_dirs[i] = val;
-                            self.mark_serpwall_dirty();
+                            self.wallpaper_cfg.wallpaper_dirs[i] = val;
+                            self.mark_wp_dirty();
                         }
                     });
                 });
             }
             if let Some(idx) = remove_dir {
-                self.serpwall.wallpaper_dirs.remove(idx);
-                self.flush_serpwall_now();
+                self.wallpaper_cfg.wallpaper_dirs.remove(idx);
+                self.flush_wp_now();
                 self.refresh_wallpapers();
             }
 
             blob_divider(ui, pal);
-            let mut has_set_cmd = self.serpwall.set_command.is_some();
+            let mut has_set_cmd = self.wallpaper_cfg.set_command.is_some();
             settings_row(
                 ui,
                 pal,
@@ -1034,17 +1033,17 @@ impl SettingsApp {
                 ),
                 |ui| {
                     if settings_toggle(ui, &mut self.anim, pal, "sw_set_cmd_tgl", &mut has_set_cmd, dt) {
-                        self.serpwall.set_command = if has_set_cmd {
+                        self.wallpaper_cfg.set_command = if has_set_cmd {
                             Some("swww img \"$WALLPAPER\"".into())
                         } else {
                             None
                         };
-                        self.flush_serpwall_now();
+                        self.flush_wp_now();
                     }
                 },
             );
             let mut dirty_cmd = false;
-            if let Some(cmd) = &mut self.serpwall.set_command {
+            if let Some(cmd) = &mut self.wallpaper_cfg.set_command {
                 blob_divider(ui, pal);
                 settings_row(ui, pal, r, 1.0, rp("sw_set_cmd_val", "", "Command", "Executed with sh -c", hl), |ui| {
                     if ui.add(egui::TextEdit::singleline(cmd).desired_width(240.0)).changed() {
@@ -1053,11 +1052,10 @@ impl SettingsApp {
                 });
             }
             if dirty_cmd {
-                self.mark_serpwall_dirty();
+                self.mark_wp_dirty();
             }
         });
 
-        // 2. Transitions & Animations
         settings_blob(ui, pal, r, 1.0, |ui| {
             settings_row(
                 ui,
@@ -1068,17 +1066,17 @@ impl SettingsApp {
                     "sw_transition",
                     "\u{f04e8}",
                     "Transition Effect",
-                    "Shader transition played by serpwall daemon when changing wallpaper",
+                    "Shader transition played by wallpaper-switcher daemon when changing wallpaper",
                     hl,
                 ),
                 |ui| {
-                    if settings_dropdown(ui, "sw_trans_cb", &mut self.serpwall.transition.kind, TRANSITION_KINDS) {
-                        self.flush_serpwall_now();
+                    if settings_dropdown(ui, "sw_trans_cb", &mut self.wallpaper_cfg.transition.kind, TRANSITION_KINDS) {
+                        self.flush_wp_now();
                     }
                 },
             );
             blob_divider(ui, pal);
-            let mut custom_dur = self.serpwall.transition.duration_ms.is_some();
+            let mut custom_dur = self.wallpaper_cfg.transition.duration_ms.is_some();
             settings_row(
                 ui,
                 pal,
@@ -1093,13 +1091,13 @@ impl SettingsApp {
                 ),
                 |ui| {
                     if settings_toggle(ui, &mut self.anim, pal, "sw_dur_tgl", &mut custom_dur, dt) {
-                        self.serpwall.transition.duration_ms = if custom_dur { Some(1200) } else { None };
-                        self.flush_serpwall_now();
+                        self.wallpaper_cfg.transition.duration_ms = if custom_dur { Some(1200) } else { None };
+                        self.flush_wp_now();
                     }
                 },
             );
             let mut dirty_dur = false;
-            if let Some(dur) = &mut self.serpwall.transition.duration_ms {
+            if let Some(dur) = &mut self.wallpaper_cfg.transition.duration_ms {
                 blob_divider(ui, pal);
                 settings_row(ui, pal, r, 1.0, rp("sw_dur_ms", "", "Duration", "Milliseconds (1..10000)", hl), |ui| {
                     if settings_slider(ui, pal, dur, 100..=5000, " ms") {
@@ -1108,10 +1106,10 @@ impl SettingsApp {
                 });
             }
             if dirty_dur {
-                self.mark_serpwall_dirty();
+                self.mark_wp_dirty();
             }
             blob_divider(ui, pal);
-            let anim_on = self.serpwall.animation.enabled;
+            let anim_on = self.wallpaper_cfg.animation.enabled;
             let mut dirty_anim = false;
             settings_group_id(
                 ui,
@@ -1130,24 +1128,23 @@ impl SettingsApp {
                 ),
                 anim_on,
                 |ui, anim, d| {
-                    if settings_toggle(ui, anim, pal, "sw_anim_tgl", &mut self.serpwall.animation.enabled, dt) {
+                    if settings_toggle(ui, anim, pal, "sw_anim_tgl", &mut self.wallpaper_cfg.animation.enabled, dt) {
                         *d = true;
                     }
                 },
                 |ui, _, d| {
                     settings_row(ui, pal, r, 1.0, rp("sw_speed", "", "Animation Speed", "2.0 is twice as fast", hl), |ui| {
-                        if settings_slider(ui, pal, &mut self.serpwall.animation.speed, 0.2_f32..=4.0_f32, "x") {
+                        if settings_slider(ui, pal, &mut self.wallpaper_cfg.animation.speed, 0.2_f32..=4.0_f32, "x") {
                             *d = true;
                         }
                     });
                 },
             );
             if dirty_anim {
-                self.mark_serpwall_dirty();
+                self.mark_wp_dirty();
             }
         });
 
-        // 3. Picker UI
         settings_blob(ui, pal, r, 1.0, |ui| {
             settings_row(
                 ui,
@@ -1156,8 +1153,8 @@ impl SettingsApp {
                 1.0,
                 rp("sw_ui", "\u{f0349}", "Online Search (Wallhaven)", "Enable Wallhaven search tab in picker", hl),
                 |ui| {
-                    if settings_toggle(ui, &mut self.anim, pal, "sw_online_tgl", &mut self.serpwall.ui.online_search, dt) {
-                        self.flush_serpwall_now();
+                    if settings_toggle(ui, &mut self.anim, pal, "sw_online_tgl", &mut self.wallpaper_cfg.ui.online_search, dt) {
+                        self.flush_wp_now();
                     }
                 },
             );
@@ -1169,8 +1166,8 @@ impl SettingsApp {
                 1.0,
                 rp("sw_close", "", "Close Picker on Apply", "Automatically close overlay after selecting a wallpaper", hl),
                 |ui| {
-                    if settings_toggle(ui, &mut self.anim, pal, "sw_close_tgl", &mut self.serpwall.ui.close_on_apply, dt) {
-                        self.flush_serpwall_now();
+                    if settings_toggle(ui, &mut self.anim, pal, "sw_close_tgl", &mut self.wallpaper_cfg.ui.close_on_apply, dt) {
+                        self.flush_wp_now();
                     }
                 },
             );
@@ -1182,13 +1179,13 @@ impl SettingsApp {
                 1.0,
                 rp("sw_fsize", "", "Toolbar Font Size", "Toolbar scales proportionally with font size", hl),
                 |ui| {
-                    if settings_slider(ui, pal, &mut self.serpwall.ui.font_size, 8.0_f32..=28.0_f32, " px") {
-                        self.mark_serpwall_dirty();
+                    if settings_slider(ui, pal, &mut self.wallpaper_cfg.ui.font_size, 8.0_f32..=28.0_f32, " px") {
+                        self.mark_wp_dirty();
                     }
                 },
             );
             blob_divider(ui, pal);
-            let mut font_str = self.serpwall.ui.font.clone().unwrap_or_default();
+            let mut font_str = self.wallpaper_cfg.ui.font.clone().unwrap_or_default();
             settings_row(
                 ui,
                 pal,
@@ -1204,17 +1201,17 @@ impl SettingsApp {
                         )
                         .changed()
                     {
-                        self.serpwall.ui.font = if font_str.trim().is_empty() {
+                        self.wallpaper_cfg.ui.font = if font_str.trim().is_empty() {
                             None
                         } else {
                             Some(font_str)
                         };
-                        self.mark_serpwall_dirty();
+                        self.mark_wp_dirty();
                     }
                 },
             );
             blob_divider(ui, pal);
-            let mut custom_scale = self.serpwall.ui.scale.is_some();
+            let mut custom_scale = self.wallpaper_cfg.ui.scale.is_some();
             settings_row(
                 ui,
                 pal,
@@ -1223,13 +1220,13 @@ impl SettingsApp {
                 rp("sw_scale_tgl", "", "Custom UI Scale", "Override automatic monitor-width scaling", hl),
                 |ui| {
                     if settings_toggle(ui, &mut self.anim, pal, "sw_scale_tgl", &mut custom_scale, dt) {
-                        self.serpwall.ui.scale = if custom_scale { Some(1.0) } else { None };
-                        self.flush_serpwall_now();
+                        self.wallpaper_cfg.ui.scale = if custom_scale { Some(1.0) } else { None };
+                        self.flush_wp_now();
                     }
                 },
             );
             let mut dirty_scale = false;
-            if let Some(sc) = &mut self.serpwall.ui.scale {
+            if let Some(sc) = &mut self.wallpaper_cfg.ui.scale {
                 blob_divider(ui, pal);
                 settings_row(ui, pal, r, 1.0, rp("sw_scale", "", "UI Scale Factor", "0.4 .. 3.0", hl), |ui| {
                     if settings_slider(ui, pal, sc, 0.4_f32..=3.0_f32, "x") {
@@ -1238,11 +1235,10 @@ impl SettingsApp {
                 });
             }
             if dirty_scale {
-                self.mark_serpwall_dirty();
+                self.mark_wp_dirty();
             }
         });
 
-        // 4. Theme, Blur, Shadows & Palette
         settings_blob(ui, pal, r, 1.0, |ui| {
             settings_row(
                 ui,
@@ -1251,8 +1247,8 @@ impl SettingsApp {
                 1.0,
                 rp("sw_theme", "\u{f03d8}", "Toolbar Blur", "Native compositor blur (Niri 26.04+) or blurred backdrop", hl),
                 |ui| {
-                    if settings_toggle(ui, &mut self.anim, pal, "sw_blur_tgl", &mut self.serpwall.theme.blur, dt) {
-                        self.flush_serpwall_now();
+                    if settings_toggle(ui, &mut self.anim, pal, "sw_blur_tgl", &mut self.wallpaper_cfg.theme.blur, dt) {
+                        self.flush_wp_now();
                     }
                 },
             );
@@ -1264,73 +1260,75 @@ impl SettingsApp {
                 1.0,
                 rp("sw_shadows", "", "Card & Toolbar Shadows", "Disable to reduce GPU/CPU fill on weaker hardware", hl),
                 |ui| {
-                    if settings_toggle(ui, &mut self.anim, pal, "sw_shadows_tgl", &mut self.serpwall.theme.shadows, dt) {
-                        self.flush_serpwall_now();
+                    if settings_toggle(ui, &mut self.anim, pal, "sw_shadows_tgl", &mut self.wallpaper_cfg.theme.shadows, dt) {
+                        self.flush_wp_now();
                     }
                 },
             );
             blob_divider(ui, pal);
             settings_row(ui, pal, r, 1.0, rp("sw_opacity", "", "Toolbar Opacity", "Tint opacity over blur", hl), |ui| {
-                if settings_slider(ui, pal, &mut self.serpwall.theme.opacity, 0.0_f32..=1.0_f32, "") {
-                    self.mark_serpwall_dirty();
+                if settings_slider(ui, pal, &mut self.wallpaper_cfg.theme.opacity, 0.0_f32..=1.0_f32, "") {
+                    self.mark_wp_dirty();
                 }
             });
             blob_divider(ui, pal);
             settings_row(ui, pal, r, 1.0, rp("sw_dim", "", "Background Dim", "Darkens desktop behind picker", hl), |ui| {
-                if settings_slider(ui, pal, &mut self.serpwall.theme.dim, 0.0_f32..=0.9_f32, "") {
-                    self.mark_serpwall_dirty();
+                if settings_slider(ui, pal, &mut self.wallpaper_cfg.theme.dim, 0.0_f32..=0.9_f32, "") {
+                    self.mark_wp_dirty();
                 }
             });
             blob_divider(ui, pal);
             settings_row(ui, pal, r, 1.0, rp("sw_radius", "", "Corner Radius", "Card and toolbar roundness", hl), |ui| {
-                if settings_slider(ui, pal, &mut self.serpwall.theme.radius, 0.0_f32..=40.0_f32, " px") {
-                    self.mark_serpwall_dirty();
+                if settings_slider(ui, pal, &mut self.wallpaper_cfg.theme.radius, 0.0_f32..=40.0_f32, " px") {
+                    self.mark_wp_dirty();
                 }
             });
             let color_fields: [(&str, &mut String); 8] = [
-                ("Base", &mut self.serpwall.theme.base),
-                ("Surface 0", &mut self.serpwall.theme.surface0),
-                ("Surface 1", &mut self.serpwall.theme.surface1),
-                ("Surface 2", &mut self.serpwall.theme.surface2),
-                ("Text", &mut self.serpwall.theme.text),
-                ("Subtext", &mut self.serpwall.theme.subtext),
-                ("Accent", &mut self.serpwall.theme.accent),
-                ("Crust", &mut self.serpwall.theme.crust),
+                ("Base", &mut self.wallpaper_cfg.theme.base),
+                ("Surface 0", &mut self.wallpaper_cfg.theme.surface0),
+                ("Surface 1", &mut self.wallpaper_cfg.theme.surface1),
+                ("Surface 2", &mut self.wallpaper_cfg.theme.surface2),
+                ("Text", &mut self.wallpaper_cfg.theme.text),
+                ("Subtext", &mut self.wallpaper_cfg.theme.subtext),
+                ("Accent", &mut self.wallpaper_cfg.theme.accent),
+                ("Crust", &mut self.wallpaper_cfg.theme.crust),
             ];
+            let mut color_dirty = false;
             for (label, field) in color_fields {
                 blob_divider(ui, pal);
                 settings_row(ui, pal, r, 1.0, rp("sw_col", "", label, "Picker palette hex color", hl), |ui| {
                     if settings_color_hex(ui, pal, field) {
-                        self.serpwall_dirty_at = Some(Instant::now());
+                        color_dirty = true;
                     }
                 });
             }
+            if color_dirty {
+                self.mark_wp_dirty();
+            }
         });
 
-        // 5. Carousel Layout
         settings_blob(ui, pal, r, 1.0, |ui| {
             settings_row(ui, pal, r, 1.0, rp("sw_layout", "\u{f0e09}", "Card Width", "160 .. 800 design px", hl), |ui| {
-                if settings_slider(ui, pal, &mut self.serpwall.layout.card_width, 160.0_f32..=800.0_f32, " px") {
-                    self.mark_serpwall_dirty();
+                if settings_slider(ui, pal, &mut self.wallpaper_cfg.layout.card_width, 160.0_f32..=800.0_f32, " px") {
+                    self.mark_wp_dirty();
                 }
             });
             blob_divider(ui, pal);
             settings_row(ui, pal, r, 1.0, rp("sw_card_h", "", "Card Height", "160 .. 800 design px", hl), |ui| {
-                if settings_slider(ui, pal, &mut self.serpwall.layout.card_height, 160.0_f32..=800.0_f32, " px") {
-                    self.mark_serpwall_dirty();
+                if settings_slider(ui, pal, &mut self.wallpaper_cfg.layout.card_height, 160.0_f32..=800.0_f32, " px") {
+                    self.mark_wp_dirty();
                 }
             });
             blob_divider(ui, pal);
             settings_row(ui, pal, r, 1.0, rp("sw_skew", "", "Card Slant (Skew)", "0.0 for upright cards, -0.35 default", hl), |ui| {
-                if settings_slider(ui, pal, &mut self.serpwall.layout.skew, -0.6_f32..=0.6_f32, "") {
-                    self.mark_serpwall_dirty();
+                if settings_slider(ui, pal, &mut self.wallpaper_cfg.layout.skew, -0.6_f32..=0.6_f32, "") {
+                    self.mark_wp_dirty();
                 }
             });
         });
 
-        // 6. Thumbnails & Performance
         settings_blob(ui, pal, r, 1.0, |ui| {
-            let mut q_str = self.serpwall.thumbnails.quality.as_str().to_string();
+            let mut q_str = self.wallpaper_cfg.thumbnails.quality.as_str().to_string();
             settings_row(
                 ui,
                 pal,
@@ -1339,25 +1337,25 @@ impl SettingsApp {
                 rp("sw_thumbs", "\u{f04c5}", "Thumbnail Quality", "Low (320px 16-bit), Balanced (480px 16-bit), High (native 32-bit)", hl),
                 |ui| {
                     if settings_dropdown(ui, "sw_qual_cb", &mut q_str, &["low", "balanced", "high"]) {
-                        self.serpwall.thumbnails.quality = SerpwallQuality::from_str(&q_str);
-                        self.flush_serpwall_now();
+                        self.wallpaper_cfg.thumbnails.quality = WallpaperQuality::from_str(&q_str);
+                        self.flush_wp_now();
                     }
                 },
             );
             blob_divider(ui, pal);
             settings_row(ui, pal, r, 1.0, rp("sw_cache_lim", "", "Thumbnail Cache Limit", "Disk cache prune limit", hl), |ui| {
-                if settings_slider(ui, pal, &mut self.serpwall.thumbnails.cache_limit_mb, 16..=4096, " MB") {
-                    self.mark_serpwall_dirty();
+                if settings_slider(ui, pal, &mut self.wallpaper_cfg.thumbnails.cache_limit_mb, 16..=4096, " MB") {
+                    self.mark_wp_dirty();
                 }
             });
             blob_divider(ui, pal);
             settings_row(ui, pal, r, 1.0, rp("sw_threads", "", "Decode Threads", "Background worker threads (1..8)", hl), |ui| {
-                if settings_slider(ui, pal, &mut self.serpwall.performance.decode_threads, 1..=8, "") {
-                    self.mark_serpwall_now_or_debounce();
+                if settings_slider(ui, pal, &mut self.wallpaper_cfg.performance.decode_threads, 1..=8, "") {
+                    self.mark_wp_dirty();
                 }
             });
             blob_divider(ui, pal);
-            settings_row(ui, pal, r, 1.0, rp("sw_clear_cache", "", "Clear Thumbnail Cache", "Remove cached raw thumbnails in ~/.cache/serpwall/thumbs", hl), |ui| {
+            settings_row(ui, pal, r, 1.0, rp("sw_clear_cache", "", "Clear Thumbnail Cache", "Remove cached raw thumbnails in ~/.cache/wallpaper-switcher/thumbs", hl), |ui| {
                 if ui.button("Clear Cache").clicked() {
                     match clear_thumbnail_cache() {
                         Ok((n, b)) => self.set_status(format!("Removed {n} thumbnails ({:.1} MB)", b as f64 / (1024.0 * 1024.0))),
@@ -1367,7 +1365,6 @@ impl SettingsApp {
             });
         });
 
-        // 7. on_change Hooks
         settings_blob(ui, pal, r, 1.0, |ui| {
             settings_row(
                 ui,
@@ -1378,9 +1375,9 @@ impl SettingsApp {
                 |ui| {
                     ui.horizontal(|ui| {
                         if ui.button("Add").clicked() && !self.new_cmd_input.trim().is_empty() {
-                            self.serpwall.on_change.push(self.new_cmd_input.trim().to_string());
+                            self.wallpaper_cfg.on_change.push(self.new_cmd_input.trim().to_string());
                             self.new_cmd_input.clear();
-                            self.flush_serpwall_now();
+                            self.flush_wp_now();
                         }
                         ui.add(
                             egui::TextEdit::singleline(&mut self.new_cmd_input)
@@ -1391,59 +1388,54 @@ impl SettingsApp {
                 },
             );
             let mut remove_cmd: Option<usize> = None;
-            for i in 0..self.serpwall.on_change.len() {
+            for i in 0..self.wallpaper_cfg.on_change.len() {
                 blob_divider(ui, pal);
-                let mut cmd = self.serpwall.on_change[i].clone();
+                let mut cmd = self.wallpaper_cfg.on_change[i].clone();
                 settings_row(ui, pal, r, 1.0, rp("sw_hook_item", "", &format!("Command {}", i + 1), "", hl), |ui| {
                     ui.horizontal(|ui| {
                         if ui.button("Remove").clicked() {
                             remove_cmd = Some(i);
                         }
                         if ui.add(egui::TextEdit::singleline(&mut cmd).desired_width(220.0)).changed() {
-                            self.serpwall.on_change[i] = cmd;
-                            self.mark_serpwall_dirty();
+                            self.wallpaper_cfg.on_change[i] = cmd;
+                            self.mark_wp_dirty();
                         }
                     });
                 });
             }
             if let Some(idx) = remove_cmd {
-                self.serpwall.on_change.remove(idx);
-                self.flush_serpwall_now();
+                self.wallpaper_cfg.on_change.remove(idx);
+                self.flush_wp_now();
             }
         });
 
-        // 8. Keybindings
         settings_blob(ui, pal, r, 1.0, |ui| {
             let mut changed = false;
-            changed |= keybind_row(ui, pal, r, hl, "sw_keys", "Previous Card (left)", &mut self.serpwall.keys.left);
+            changed |= keybind_row(ui, pal, r, hl, "sw_keys", "Previous Card (left)", &mut self.wallpaper_cfg.keys.left);
             blob_divider(ui, pal);
-            changed |= keybind_row(ui, pal, r, hl, "sw_k_r", "Next Card (right)", &mut self.serpwall.keys.right);
+            changed |= keybind_row(ui, pal, r, hl, "sw_k_r", "Next Card (right)", &mut self.wallpaper_cfg.keys.right);
             blob_divider(ui, pal);
-            changed |= keybind_row(ui, pal, r, hl, "sw_k_f", "First Card (first)", &mut self.serpwall.keys.first);
+            changed |= keybind_row(ui, pal, r, hl, "sw_k_f", "First Card (first)", &mut self.wallpaper_cfg.keys.first);
             blob_divider(ui, pal);
-            changed |= keybind_row(ui, pal, r, hl, "sw_k_l", "Last Card (last)", &mut self.serpwall.keys.last);
+            changed |= keybind_row(ui, pal, r, hl, "sw_k_l", "Last Card (last)", &mut self.wallpaper_cfg.keys.last);
             blob_divider(ui, pal);
-            changed |= keybind_row(ui, pal, r, hl, "sw_k_a", "Apply Wallpaper (apply)", &mut self.serpwall.keys.apply);
+            changed |= keybind_row(ui, pal, r, hl, "sw_k_a", "Apply Wallpaper (apply)", &mut self.wallpaper_cfg.keys.apply);
             blob_divider(ui, pal);
-            changed |= keybind_row(ui, pal, r, hl, "sw_k_c", "Close Picker (close)", &mut self.serpwall.keys.close);
+            changed |= keybind_row(ui, pal, r, hl, "sw_k_c", "Close Picker (close)", &mut self.wallpaper_cfg.keys.close);
             blob_divider(ui, pal);
-            changed |= keybind_row(ui, pal, r, hl, "sw_k_fav", "Toggle Favorite (favorite)", &mut self.serpwall.keys.favorite);
+            changed |= keybind_row(ui, pal, r, hl, "sw_k_fav", "Toggle Favorite (favorite)", &mut self.wallpaper_cfg.keys.favorite);
             blob_divider(ui, pal);
-            changed |= keybind_row(ui, pal, r, hl, "sw_k_rnd", "Random Wallpaper (random)", &mut self.serpwall.keys.random);
+            changed |= keybind_row(ui, pal, r, hl, "sw_k_rnd", "Random Wallpaper (random)", &mut self.wallpaper_cfg.keys.random);
             blob_divider(ui, pal);
-            changed |= keybind_row(ui, pal, r, hl, "sw_k_s", "Open Search (search)", &mut self.serpwall.keys.search);
+            changed |= keybind_row(ui, pal, r, hl, "sw_k_s", "Open Search (search)", &mut self.wallpaper_cfg.keys.search);
             blob_divider(ui, pal);
-            changed |= keybind_row(ui, pal, r, hl, "sw_k_nf", "Next Filter (next_filter)", &mut self.serpwall.keys.next_filter);
+            changed |= keybind_row(ui, pal, r, hl, "sw_k_nf", "Next Filter (next_filter)", &mut self.wallpaper_cfg.keys.next_filter);
             blob_divider(ui, pal);
-            changed |= keybind_row(ui, pal, r, hl, "sw_k_pf", "Previous Filter (previous_filter)", &mut self.serpwall.keys.previous_filter);
+            changed |= keybind_row(ui, pal, r, hl, "sw_k_pf", "Previous Filter (previous_filter)", &mut self.wallpaper_cfg.keys.previous_filter);
             if changed {
-                self.mark_serpwall_dirty();
+                self.mark_wp_dirty();
             }
         });
-    }
-
-    fn mark_serpwall_now_or_debounce(&mut self) {
-        self.serpwall_dirty_at = Some(Instant::now());
     }
 
     fn render_audio(

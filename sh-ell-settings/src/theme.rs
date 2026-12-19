@@ -1,4 +1,4 @@
-use crate::serpwall_cfg::SerpwallTheme;
+use crate::wallpaper_cfg::WallpaperTheme;
 use egui::Color32;
 use serde::Deserialize;
 use std::fs;
@@ -96,7 +96,7 @@ impl ThemePalette {
         }
     }
 
-    pub fn apply_to_serpwall(&self, dst: &mut SerpwallTheme) {
+    pub fn apply_to_wallpaper_switcher(&self, dst: &mut WallpaperTheme) {
         dst.base = to_hex(self.base);
         dst.surface0 = to_hex(self.surface0);
         dst.surface1 = to_hex(self.surface1);

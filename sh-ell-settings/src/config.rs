@@ -35,7 +35,7 @@ pub struct ThemeConfig {
     pub border_radius: f32,
     pub active_preset: String,
     pub matugen: bool,
-    pub sync_serpwall: bool,
+    pub sync_wallpaper_switcher: bool,
     pub mode: String,
     pub scheme_type: String,
 }
@@ -116,7 +116,7 @@ impl Default for ShEllConfig {
                 border_radius: 10.0,
                 active_preset: "Mojave Night".into(),
                 matugen: false,
-                sync_serpwall: false,
+                sync_wallpaper_switcher: false,
                 mode: "dark".into(),
                 scheme_type: "scheme-tonal-spot".into(),
             },

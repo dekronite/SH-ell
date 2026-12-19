@@ -25,15 +25,15 @@ pub fn set_quickshell_theme(idx: usize) {
 }
 
 pub fn set_wallpaper(path: &str) {
-    run("serpwall", &["set", path]);
+    run("wallpaper-switcher", &["set", path]);
 }
 
 pub fn next_wallpaper() {
-    run("serpwall", &["random"]);
+    run("wallpaper-switcher", &["random"]);
 }
 
-pub fn open_serpwall_picker() {
-    run("serpwall", &[]);
+pub fn open_wallpaper_picker() {
+    run("wallpaper-switcher", &[]);
 }
 
 pub fn apply_gamma(d: &DisplayConfig) {
