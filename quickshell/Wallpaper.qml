@@ -4,11 +4,11 @@ import Quickshell
 
 Singleton {
     function set(path) {
-        Quickshell.execDetached(["serpwall", "set", path])
+        Quickshell.execDetached(["wallpaper-switcher", "set", path])
     }
 
     function next() {
-        Quickshell.execDetached(["serpwall", "random"])
+        Quickshell.execDetached(["wallpaper-switcher", "random"])
     }
 
     function pair(file) {
@@ -17,6 +17,6 @@ Singleton {
     }
 
     function open() {
-        Quickshell.execDetached(["serpwall"])
+        Quickshell.execDetached(["wallpaper-switcher"])
     }
 }

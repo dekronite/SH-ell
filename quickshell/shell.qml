@@ -11,12 +11,11 @@ Scope {
     PwObjectTracker { objects: [ Pipewire.defaultAudioSink ] }
 
     Process {
-        id: serpwallDaemon
-        command: ["serpwall", "daemon"]
+        id: wallpaperDaemon
+        command: ["wallpaper-switcher", "daemon"]
         running: true
     }
 
-    // quickshell ipc call theme next / quickshell ipc call wallpaper next
     IpcHandler {
         target: "theme"
         function next(): void { Theme.next() }
