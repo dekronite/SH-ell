@@ -1,6 +1,6 @@
 # SH-ell Compositor Configurations
 
-Ready-to-use compositor configurations pre-wired with **SH-ell** (`quickshell`, `serpwall`, `sh-ell-settings`, and `skyline`):
+Ready-to-use compositor configurations pre-wired with **SH-ell** (`quickshell`, `wallpaper-switcher`, `sh-ell-settings`, and `skyline`):
 
 - **Hyprland (Lua)**: [`hyprland/hyprland.lua`](hyprland/hyprland.lua)
   - Copy or symlink to `~/.config/hypr/hyprland.lua`
@@ -11,7 +11,7 @@ Ready-to-use compositor configurations pre-wired with **SH-ell** (`quickshell`, 
 
 | Action | Hyprland | Niri |
 | --- | --- | --- |
-| Open `serpwall` picker | `Super + Shift + W` | `Mod + Shift + W` |
+| Open `wallpaper-switcher` picker | `Super + Shift + W` | `Mod + Shift + W` |
 | Random wallpaper | `Super + W` | `Mod + W` |
 | Next theme | `Super + T` | `Mod + T` |
 | Toggle `sh-ell-settings` | `Super + Shift + S` | `Mod + Shift + S` |

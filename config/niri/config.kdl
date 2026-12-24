@@ -39,18 +39,15 @@ layout {
 
 prefer-no-csd
 
-// Quickshell starts the bar and the serpwall wallpaper daemon.
 spawn-at-startup "quickshell"
 
-// Keep the wallpaper visible in Niri's overview backdrop.
 layer-rule {
-    match namespace="^serpwall-bg$"
+    match namespace="^wallpaper-switcher-bg$"
     place-within-backdrop true
 }
 
-// Blur windows underneath the serpwall toolbar (Niri 26.04+).
 layer-rule {
-    match namespace="^serpwall-picker$"
+    match namespace="^wallpaper-switcher-picker$"
     background-effect {
         xray false
     }
@@ -70,16 +67,14 @@ window-rule {
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    // Core apps & SH-ell controls
     Mod+Q { spawn "kitty"; }
     Mod+Space { spawn "rofi" "-show" "drun"; }
-    Mod+Shift+W { spawn "serpwall"; }
+    Mod+Shift+W { spawn "wallpaper-switcher"; }
     Mod+W { spawn "quickshell" "ipc" "call" "wallpaper" "next"; }
     Mod+T { spawn "quickshell" "ipc" "call" "theme" "next"; }
     Mod+Shift+S { spawn "sh" "-c" "pkill -x sh-ell-settings || sh-ell-settings"; }
     Mod+D { spawn "sh" "-c" "pkill -x skyline || skyline"; }
 
-    // Window & focus management
     Mod+C { close-window; }
     Mod+V { toggle-window-floating; }
     Mod+F { maximize-column; }
@@ -119,7 +114,6 @@ binds {
     Mod+Shift+8 { move-column-to-workspace 8; }
     Mod+Shift+9 { move-column-to-workspace 9; }
 
-    // Audio & brightness
     XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
     XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }

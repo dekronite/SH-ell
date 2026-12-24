@@ -378,13 +378,12 @@ end)
 
 hl.bind("SUPER + T",       hl.dsp.exec_cmd("quickshell ipc call theme next"))
 hl.bind("SUPER + W",       hl.dsp.exec_cmd("quickshell ipc call wallpaper next"))
-hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("serpwall"))
+hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("wallpaper-switcher"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("sh -c 'pkill -x sh-ell-settings || sh-ell-settings'"))
 hl.bind("SUPER + D",       hl.dsp.exec_cmd("sh -c 'pkill -x skyline || skyline'"))
 
 hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("rofi -show drun"))
 
--- Dropdown & overlay rules (Skyline, Serpwall, & SH-ell Settings)
 hl.layer_rule({
     name = "skyline-dropdown",
     match = { namespace = "^skyline$" },
@@ -394,8 +393,8 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    name = "serpwall-picker",
-    match = { namespace = "^serpwall-picker$" },
+    name = "wallpaper-switcher-picker",
+    match = { namespace = "^wallpaper-switcher-picker$" },
     blur = true,
     ignore_alpha = 0.1,
 })
