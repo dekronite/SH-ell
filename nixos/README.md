@@ -1,8 +1,8 @@
 # NixOS & Home Manager Integration
 
-This directory contains the Nix packaging and modules for **SH-ell** (`serpwall`, `sh-ell-settings`, `skyline`, and `quickshell` assets):
+This directory contains the Nix packaging and modules for **SH-ell** (`wallpaper-switcher`, `sh-ell-settings`, `skyline`, and `quickshell` assets):
 
-- [`packages.nix`](packages.nix): Package derivations for `serpwall`, `sh-ell-settings`, `skyline`, `sh-ell-quickshell`, and the combined `sh-ell` package.
+- [`packages.nix`](packages.nix): Package derivations for `wallpaper-switcher`, `sh-ell-settings`, `skyline`, `sh-ell-quickshell`, and the combined `sh-ell` package.
 - [`module.nix`](module.nix): NixOS module (`programs.sh-ell.enable = true`).
 - [`home-manager.nix`](home-manager.nix): Home Manager module (`programs.sh-ell.enable = true`, with optional `compositor = "niri"` or `"hyprland"`).
 
@@ -31,12 +31,12 @@ programs.sh-ell = {
 };
 ```
 
-Note: `manageSerpwallConfig` defaults to `false` so `sh-ell-settings` can write `~/.config/serpwall/config.toml` interactively.
+Note: `manageWallpaperConfig` defaults to `false` so `sh-ell-settings` can write `~/.config/wallpaper-switcher/config.toml` interactively.
 
 ## Building locally
 
 ```bash
-nix build .#serpwall
+nix build .#wallpaper-switcher
 nix build .#sh-ell-settings
 nix build .#skyline
 nix build .#default

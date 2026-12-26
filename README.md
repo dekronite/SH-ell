@@ -32,16 +32,16 @@
 | Component | Path | Role |
 | :--- | :--- | :--- |
 | Bar & Shell | [`quickshell/`](quickshell/) | Top bar, themes, stats, and IPC orchestration |
-| Wallpaper Daemon & Picker | [`serpwall/`](serpwall/) | Low-RAM Wayland wallpaper daemon, OpenGL ES 2 carousel picker, and shader transitions |
-| Settings App | [`sh-ell-settings/`](sh-ell-settings/) | Dropdown settings UI for themes, wallpapers, `serpwall` config, audio, and display |
+| Wallpaper Daemon & Picker | [`wallpaper-switcher/`](wallpaper-switcher/) | Low-RAM Wayland wallpaper daemon, OpenGL ES 2 carousel picker, and shader transitions |
+| Settings App | [`sh-ell-settings/`](sh-ell-settings/) | Dropdown settings UI for themes, wallpapers, `wallpaper-switcher` config, audio, and display |
 | Calendar & Weather Widget | [`skyline/`](skyline/) | GTK4 layer-shell dropdown widget |
 | Compositor Configs | [`config/`](config/) | Ready-to-use configs for `hyprland` and `niri` |
 | NixOS Packaging | [`nixos/`](nixos/) | Nix package definitions, NixOS module, and Home Manager module |
 
 ## Wallpaper & Settings Integration
 
-- Quickshell starts `serpwall daemon` automatically and opens the `serpwall` picker from the **Wallpaper** bar button (right-click switches to a random wallpaper).
-- `sh-ell-settings` manages `~/.config/serpwall/config.toml` directly (wallpaper folders, transition effect & duration, animation speed, UI scale/font/online search, blur/shadows/palette colors, carousel card size & slant, thumbnail quality & cache, `on_change` hooks, and keybindings) as well as browsing/applying/favoriting wallpapers.
+- Quickshell starts `wallpaper-switcher daemon` automatically and opens the `wallpaper-switcher` picker from the **Wallpaper** bar button (right-click switches to a random wallpaper).
+- `sh-ell-settings` manages `~/.config/wallpaper-switcher/config.toml` directly (wallpaper folders, transition effect & duration, animation speed, UI scale/font/online search, blur/shadows/palette colors, carousel card size & slant, thumbnail quality & cache, `on_change` hooks, and keybindings) as well as browsing/applying/favoriting wallpapers.
 - Quickshell `wallpaper` IPC remains available:
 
 ```bash
@@ -53,8 +53,8 @@ quickshell ipc call wallpaper set /path/to/wallpaper.jpg
 ## Build & Install (Nix / NixOS)
 
 ```bash
-nix build .#default          # builds serpwall, sh-ell-settings, skyline, and quickshell assets
-nix build .#serpwall         # build serpwall only
+nix build .#default          # builds wallpaper-switcher, sh-ell-settings, skyline, and quickshell assets
+nix build .#wallpaper-switcher # build wallpaper-switcher only
 nix build .#sh-ell-settings  # build settings app only
 nix develop                  # enter dev shell with all Rust & Wayland/GTK4 dependencies
 ```

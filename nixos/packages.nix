@@ -11,18 +11,18 @@ let
     libxi
   ];
 
-  serpwall = pkgs.rustPlatform.buildRustPackage {
-    pname = "serpwall";
+  wallpaper-switcher = pkgs.rustPlatform.buildRustPackage {
+    pname = "wallpaper-switcher";
     version = "0.1.0";
-    src = ../serpwall;
-    cargoLock.lockFile = ../serpwall/Cargo.lock;
+    src = ../wallpaper-switcher;
+    cargoLock.lockFile = ../wallpaper-switcher/Cargo.lock;
 
     nativeBuildInputs = [ pkgs.pkg-config pkgs.makeWrapper ];
     buildInputs = [ pkgs.wayland pkgs.libxkbcommon pkgs.libGL ];
 
     postFixup = ''
-      patchelf --add-rpath ${pkgs.lib.makeLibraryPath [ pkgs.libGL pkgs.wayland ]} $out/bin/serpwall
-      wrapProgram $out/bin/serpwall --suffix PATH : ${
+      patchelf --add-rpath ${pkgs.lib.makeLibraryPath [ pkgs.libGL pkgs.wayland ]} $out/bin/wallpaper-switcher
+      wrapProgram $out/bin/wallpaper-switcher --suffix PATH : ${
         pkgs.lib.makeBinPath [ pkgs.curl pkgs.ffmpeg-headless pkgs.fontconfig ]
       }
     '';
@@ -30,7 +30,7 @@ let
     meta = with pkgs.lib; {
       description = "SH-ell Wayland wallpaper daemon and carousel picker";
       license = licenses.agpl3Only;
-      mainProgram = "serpwall";
+      mainProgram = "wallpaper-switcher";
       platforms = platforms.linux;
     };
   };
@@ -47,7 +47,7 @@ let
     postFixup = ''
       patchelf --add-rpath ${pkgs.lib.makeLibraryPath glWaylandLibs} $out/bin/sh-ell-settings
       wrapProgram $out/bin/sh-ell-settings \
-        --suffix PATH : ${pkgs.lib.makeBinPath [ serpwall ]} \
+        --suffix PATH : ${pkgs.lib.makeBinPath [ wallpaper-switcher ]} \
         --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath glWaylandLibs}
     '';
 
@@ -101,7 +101,7 @@ let
   sh-ell = pkgs.symlinkJoin {
     name = "sh-ell-0.1.0";
     paths = [
-      serpwall
+      wallpaper-switcher
       sh-ell-settings
       skyline
       sh-ell-quickshell
@@ -113,6 +113,6 @@ let
   };
 in
 {
-  inherit serpwall sh-ell-settings skyline sh-ell-quickshell sh-ell;
+  inherit wallpaper-switcher sh-ell-settings skyline sh-ell-quickshell sh-ell;
   default = sh-ell;
 }

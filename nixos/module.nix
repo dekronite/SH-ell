@@ -7,12 +7,12 @@ let
 in
 {
   options.programs.sh-ell = {
-    enable = lib.mkEnableOption "SH-ell desktop shell, serpwall wallpaper switcher, settings, and skyline";
+    enable = lib.mkEnableOption "SH-ell desktop shell, wallpaper-switcher, settings, and skyline";
 
     enableVideoWallpapers = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Install mpvpaper for animated video wallpapers in serpwall.";
+      description = "Install mpvpaper for animated video wallpapers in wallpaper-switcher.";
     };
 
     extraPackages = lib.mkOption {
@@ -25,7 +25,7 @@ in
   config = lib.mkIf cfg.enable {
     environment.systemPackages =
       [
-        shellPkgs.serpwall
+        shellPkgs.wallpaper-switcher
         shellPkgs.sh-ell-settings
         shellPkgs.skyline
         shellPkgs.sh-ell-quickshell

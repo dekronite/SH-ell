@@ -1,5 +1,5 @@
 {
-  description = "SH-ell - Modular Wayland desktop shell with Quickshell, serpwall, sh-ell-settings, and skyline";
+  description = "SH-ell - Modular Wayland desktop shell with Quickshell, wallpaper-switcher, sh-ell-settings, and skyline";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -28,7 +28,7 @@
         {
           default = pkgs.mkShell {
             inputsFrom = [
-              shellPkgs.serpwall
+              shellPkgs.wallpaper-switcher
               shellPkgs.sh-ell-settings
               shellPkgs.skyline
             ];

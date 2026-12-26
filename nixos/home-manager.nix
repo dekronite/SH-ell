@@ -18,29 +18,29 @@ in
     enableVideoWallpapers = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Include mpvpaper for video wallpapers in serpwall.";
+      description = "Include mpvpaper for video wallpapers in wallpaper-switcher.";
     };
 
-    manageSerpwallConfig = lib.mkOption {
+    manageWallpaperConfig = lib.mkOption {
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether Home Manager should write a read-only ~/.config/serpwall/config.toml.
-        Keep false (default) to configure serpwall live from SH-ell Settings.
+        Whether Home Manager should write a read-only ~/.config/wallpaper-switcher/config.toml.
+        Keep false (default) to configure wallpaper-switcher live from SH-ell Settings.
       '';
     };
 
-    serpwallConfigText = lib.mkOption {
+    wallpaperConfigText = lib.mkOption {
       type = lib.types.lines;
-      default = builtins.readFile ../serpwall/examples/config.toml;
-      description = "Contents of ~/.config/serpwall/config.toml when manageSerpwallConfig is true.";
+      default = builtins.readFile ../wallpaper-switcher/examples/config.toml;
+      description = "Contents of ~/.config/wallpaper-switcher/config.toml when manageWallpaperConfig is true.";
     };
   };
 
   config = lib.mkIf cfg.enable {
     home.packages =
       [
-        shellPkgs.serpwall
+        shellPkgs.wallpaper-switcher
         shellPkgs.sh-ell-settings
         shellPkgs.skyline
         pkgs.quickshell
@@ -64,8 +64,8 @@ in
       source = ../config/hyprland/hyprland.lua;
     };
 
-    xdg.configFile."serpwall/config.toml" = lib.mkIf cfg.manageSerpwallConfig {
-      text = cfg.serpwallConfigText;
+    xdg.configFile."wallpaper-switcher/config.toml" = lib.mkIf cfg.manageWallpaperConfig {
+      text = cfg.wallpaperConfigText;
     };
   };
 }
