@@ -23,40 +23,41 @@
 
 ---
 
-## About
+About
 
-**SH-ell** is a lightweight, modular Wayland desktop shell built with **Quickshell, QML, and Rust**, engineered for low memory usage and responsive performance across Wayland compositors (Niri and Hyprland).
+SH-ell is a lightweight modular Wayland desktop shell built with Quickshell, QML, and Rust. It is designed to stay low on RAM and run smoothly on Hyprland and Niri.
 
-## Components
+What is included
 
-| Component | Path | Role |
-| :--- | :--- | :--- |
-| Bar & Shell | [`quickshell/`](quickshell/) | Top bar, themes, stats, and IPC orchestration |
-| Wallpaper Daemon & Picker | [`wallpaper-switcher/`](wallpaper-switcher/) | Low-RAM Wayland wallpaper daemon, OpenGL ES 2 carousel picker, and shader transitions |
-| Settings App | [`sh-ell-settings/`](sh-ell-settings/) | Dropdown settings UI for themes, wallpapers, `wallpaper-switcher` config, audio, and display |
-| Calendar & Weather Widget | [`skyline/`](skyline/) | GTK4 layer-shell dropdown widget |
-| Compositor Configs | [`config/`](config/) | Ready-to-use configs for `hyprland` and `niri` |
-| NixOS Packaging | [`nixos/`](nixos/) | Nix package definitions, NixOS module, and Home Manager module |
+- quickshell/ - top bar, theme switcher, system stats, and IPC handlers
+- wallpaper-switcher/ - Wayland wallpaper daemon, OpenGL ES 2 carousel picker, and shader transitions
+- sh-ell-settings/ - dropdown settings app for themes, wallpapers, wallpaper-switcher options, audio, and display
+- skyline/ - GTK4 calendar and weather dropdown widget
+- config/ - ready-to-use configs for Hyprland (config/hyprland/hyprland.lua) and Niri (config/niri/config.kdl)
+- nixos/ - Nix package definitions, NixOS module, and Home Manager module
 
-## Wallpaper & Settings Integration
+Wallpapers and settings
 
-- Quickshell starts `wallpaper-switcher daemon` automatically and opens the `wallpaper-switcher` picker from the **Wallpaper** bar button (right-click switches to a random wallpaper).
-- `sh-ell-settings` manages `~/.config/wallpaper-switcher/config.toml` directly (wallpaper folders, transition effect & duration, animation speed, UI scale/font/online search, blur/shadows/palette colors, carousel card size & slant, thumbnail quality & cache, `on_change` hooks, and keybindings) as well as browsing/applying/favoriting wallpapers.
-- Quickshell `wallpaper` IPC remains available:
+Quickshell starts the wallpaper-switcher daemon automatically. Left-clicking the Wallpaper button on the bar opens the picker, and right-clicking switches to a random wallpaper.
 
-```bash
+You can configure wallpaper folders, transitions, animations, blur, shadows, colors, card layout, thumbnail quality, and keybindings from sh-ell-settings. It saves directly to ~/.config/wallpaper-switcher/config.toml.
+
+You can also control wallpapers from the terminal:
+
 quickshell ipc call wallpaper open
 quickshell ipc call wallpaper next
 quickshell ipc call wallpaper set /path/to/wallpaper.jpg
-```
 
-## Build & Install (Nix / NixOS)
+Building on NixOS
 
-```bash
-nix build .#default          # builds wallpaper-switcher, sh-ell-settings, skyline, and quickshell assets
-nix build .#wallpaper-switcher # build wallpaper-switcher only
-nix build .#sh-ell-settings  # build settings app only
-nix develop                  # enter dev shell with all Rust & Wayland/GTK4 dependencies
-```
+git clone https://github.com/dekronite/SH-ell.git
+cd SH-ell
+nix build .#default
 
-See [`nixos/README.md`](nixos/README.md) for NixOS and Home Manager module usage, and [`config/README.md`](config/README.md) for Niri and Hyprland setup.
+To build individual parts:
+
+nix build .#wallpaper-switcher
+nix build .#sh-ell-settings
+nix build .#skyline
+
+For NixOS and Home Manager module setup, see nixos/README.md. For compositor keybindings and layer rules, see config/README.md.
