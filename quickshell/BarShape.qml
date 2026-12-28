@@ -6,9 +6,11 @@ Canvas {
 
     // where the bar body sits inside this canvas
     required property Item body
+    // where an open popup joins the bar: { from, to } along the bar, or null
+    property var joint: null
     readonly property var watched: [Config.position, Config.style, Config.radius, Config.opacity,
         Config.shadow, Config.borderWidth, Config.borderColor, Config.bg,
-        body.x, body.y, body.width, body.height]
+        joint, body.x, body.y, body.width, body.height]
 
     onWatchedChanged: requestPaint()
 
@@ -67,6 +69,14 @@ Canvas {
             ctx.lineWidth = Config.borderWidth
             ctx.strokeStyle = Config.borderColor
             ctx.stroke()
+        }
+
+        // open the border (and shadow) where a popup continues the bar
+        if (joint) {
+            const a = pt(joint.from, thick - Config.borderWidth)
+            const b = pt(joint.to, thick + Math.max(width, height))
+            ctx.clearRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]),
+                          Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]))
         }
     }
 }

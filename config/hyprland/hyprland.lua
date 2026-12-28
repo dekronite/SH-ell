@@ -393,6 +393,13 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
+    name = "sh-ell-popup",
+    match = { namespace = "^sh-ell-popup$" },
+    blur = true,
+    ignore_alpha = 0.2,
+})
+
+hl.layer_rule({
     name = "wallpaper-switcher-picker",
     match = { namespace = "^wallpaper-switcher-picker$" },
     blur = true,

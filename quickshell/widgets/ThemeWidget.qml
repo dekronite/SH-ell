@@ -49,20 +49,11 @@ BarWidget {
         bar: root.bar
         target: button
         name: "theme"
-        implicitWidth: 276
-        implicitHeight: list.implicitHeight + 36
 
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 8
-            radius: 16
-            color: Qt.rgba(Config.bg.r, Config.bg.g, Config.bg.b, 0.95)
-            border.width: 1
-            border.color: Config.muted
-
+        content: Component {
             Column {
                 id: list
-                anchors { fill: parent; margins: 10 }
+                width: 248
                 spacing: 6
 
                 Repeater {

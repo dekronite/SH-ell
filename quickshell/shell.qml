@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
 
@@ -33,6 +34,20 @@ Scope {
 
             // name of the open popup, "" for none
             property string openPopup: ""
+            // set by the open popup: where it joins the bar
+            property var joint: null
+
+            // a popup holds the keyboard, so close it when another monitor is used
+            readonly property string focusedOutput: (Niri.available
+                ? Niri.workspaces.find(w => w.is_focused)?.output
+                : Hyprland.focusedMonitor?.name) ?? ""
+            onFocusedOutputChanged: if (focusedOutput !== screen.name) openPopup = ""
+
+            // popups are placed when they open, so close them if the bar moves
+            Connections {
+                target: Config
+                function onDataChanged() { win.openPopup = "" }
+            }
 
             readonly property string edge: Config.position
             readonly property bool vertical: Config.vertical
@@ -64,6 +79,7 @@ Scope {
             BarShape {
                 anchors.fill: parent
                 body: body
+                joint: win.joint && win.joint.name === win.openPopup ? win.joint : null
             }
 
             Item {

@@ -71,6 +71,10 @@ A widget is a name, or an object with options:
     { "type": "launcher", "command": ["fuzzel"], "glyph": "≡" }
     { "type": "title", "maxLength": 300 }
 
+Popups
+
+The theme menu grows out of the bar on whichever edge it is on. Click outside or press Escape to close it.
+
 Building on NixOS
 
 git clone https://github.com/dekronite/SH-ell.git
