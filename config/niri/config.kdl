@@ -15,6 +15,8 @@ input {
 }
 
 layout {
+    // lets the wallpaper on the backdrop show through
+    background-color "transparent"
     gaps 12
     center-focused-column "never"
 

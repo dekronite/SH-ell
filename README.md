@@ -48,6 +48,31 @@ quickshell ipc call wallpaper open
 quickshell ipc call wallpaper next
 quickshell ipc call wallpaper set /path/to/wallpaper.jpg
 
+Bar configuration
+
+The bar reads ~/.config/sh-ell/bar.json and applies changes as soon as the file is saved. Every key is optional. Copy config/sh-ell/bar.json to start from the defaults.
+
+| Key | Values |
+| --- | --- |
+| position | top, bottom, left, right |
+| style | floating, attached (square against the screen edge), concave (inverted corners) |
+| length | 0.2 to 1, share of the screen edge |
+| thickness, radius, spacing, padding, shadow | pixels |
+| margin | { "edge": 6, "side": 8 }, used by the floating style |
+| opacity | 0 to 1 |
+| border | { "width": 1, "color": "#rrggbb" or "" for the theme colour } |
+| colors | background, surface, text, accent, accent2, muted; "" follows the theme |
+| font | { "family": "", "size": 13 } |
+| start, center, end | lists of widgets, in order |
+
+Widgets: launcher, workspaces, title, clock, media, cpu, ram, gpu, volume, theme, wallpaper, skyline, settings.
+
+A widget is a name, or an object with options:
+
+    { "type": "clock", "format": "hh:mm", "verticalFormat": "hh\nmm" }
+    { "type": "launcher", "command": ["fuzzel"], "icon": "/path/to/icon.svg" }
+    { "type": "title", "maxLength": 300 }
+
 Building on NixOS
 
 git clone https://github.com/dekronite/SH-ell.git

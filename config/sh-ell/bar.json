@@ -1,0 +1,18 @@
+{
+  "position": "top",
+  "style": "floating",
+  "length": 1.0,
+  "thickness": 40,
+  "margin": { "edge": 6, "side": 8 },
+  "radius": 20,
+  "opacity": 0.85,
+  "shadow": 0,
+  "border": { "width": 1, "color": "" },
+  "colors": { "background": "", "surface": "", "text": "", "accent": "", "accent2": "", "muted": "" },
+  "font": { "family": "", "size": 13 },
+  "spacing": 14,
+  "padding": 12,
+  "start": ["workspaces", "title"],
+  "center": ["clock"],
+  "end": ["media", "cpu", "ram", "gpu", "volume", "theme", "wallpaper", "skyline", "settings", "launcher"]
+}

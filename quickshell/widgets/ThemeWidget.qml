@@ -1,23 +1,19 @@
-import Quickshell
-import Quickshell.Hyprland
 import QtQuick
+import ".."
+import "."
 
-Item {
+BarWidget {
     id: root
-    required property var bar
     readonly property bool open: bar.openPopup === "theme"
-
-    implicitWidth: button.width
-    implicitHeight: button.height
 
     Rectangle {
         id: button
-        height: 28
-        width: row.implicitWidth + 24
-        radius: 14
-        color: (mouse.containsMouse || root.open) ? Theme.surface : "transparent"
+        width: Config.vertical ? Config.itemSize : row.implicitWidth + 24
+        height: Config.itemSize
+        radius: Math.min(Config.radius, height / 2)
+        color: (mouse.containsMouse || root.open) ? Config.surface : "transparent"
         border.width: 1
-        border.color: root.open ? Theme.accent : Theme.muted
+        border.color: root.open ? Config.accent : Config.muted
         Behavior on color { ColorAnimation { duration: 150 } }
 
         Row {
@@ -30,14 +26,13 @@ Item {
                 width: 10
                 height: 10
                 radius: 5
-                color: Theme.accent
+                color: Config.accent
             }
 
-            Text {
+            BarText {
+                visible: !Config.vertical
                 anchors.verticalCenter: parent.verticalCenter
                 text: Theme.name
-                color: Theme.text
-                font.pixelSize: 13
             }
         }
 
@@ -50,30 +45,20 @@ Item {
         }
     }
 
-    // closes the popup when you click somewhere else
-    HyprlandFocusGrab {
-        windows: [ popup, root.bar ]
-        active: root.open
-        onCleared: root.bar.openPopup = ""
-    }
-
-    PopupWindow {
-        id: popup
-        visible: root.open
-        anchor.item: button
-        anchor.edges: Edges.Bottom | Edges.Right
-        anchor.gravity: Edges.Bottom | Edges.Left
-        implicitWidth: 260
+    BarPopup {
+        bar: root.bar
+        target: button
+        name: "theme"
+        implicitWidth: 276
         implicitHeight: list.implicitHeight + 36
-        color: "transparent"
 
         Rectangle {
             anchors.fill: parent
-            anchors.topMargin: 8
+            anchors.margins: 8
             radius: 16
-            color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.95)
+            color: Qt.rgba(Config.bg.r, Config.bg.g, Config.bg.b, 0.95)
             border.width: 1
-            border.color: Theme.muted
+            border.color: Config.muted
 
             Column {
                 id: list
@@ -91,9 +76,9 @@ Item {
                         width: list.width
                         height: 48
                         radius: 12
-                        color: itemMouse.containsMouse ? Theme.surface : "transparent"
+                        color: itemMouse.containsMouse ? Config.surface : "transparent"
                         border.width: item.index === Theme.index ? 1 : 0
-                        border.color: Theme.accent
+                        border.color: Config.accent
 
                         Column {
                             anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
@@ -101,8 +86,8 @@ Item {
 
                             Text {
                                 text: item.modelData.name
-                                color: Theme.text
-                                font.pixelSize: 13
+                                color: Config.text
+                                font.pixelSize: Config.fontSize
                                 font.bold: item.index === Theme.index
                             }
 
@@ -120,7 +105,7 @@ Item {
                                         radius: 4
                                         color: modelData
                                         border.width: 1
-                                        border.color: Theme.muted
+                                        border.color: Config.muted
                                     }
                                 }
                             }
