@@ -1,8 +1,8 @@
 <div align="center">
 
-[![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](#)
+[![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge)](#)
 [![Quickshell](https://img.shields.io/badge/Quickshell-4B9CD3?style=for-the-badge)](#)
-[![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](#)
+[![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge)](#)
 
 <h1><em>SH-ell</em></h1>
 
@@ -12,8 +12,6 @@
 [![Pull Requests](https://img.shields.io/github/issues-pr/dekronite/SH-ell?color=8b5cf6&labelColor=1f2937&style=for-the-badge)](https://github.com/dekronite/SH-ell/pulls)
 
 <br>
-
-<img src="images/shell.png" alt="SH-ell Desktop" width="720">
 
 **A lightweight, modular Linux desktop shell built with Quickshell, QML, and Rust.**
 
@@ -70,7 +68,7 @@ Widgets: launcher, workspaces, title, clock, media, cpu, ram, gpu, volume, theme
 A widget is a name, or an object with options:
 
     { "type": "clock", "format": "hh:mm", "verticalFormat": "hh\nmm" }
-    { "type": "launcher", "command": ["fuzzel"], "icon": "/path/to/icon.svg" }
+    { "type": "launcher", "command": ["fuzzel"], "glyph": "≡" }
     { "type": "title", "maxLength": 300 }
 
 Building on NixOS
