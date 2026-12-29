@@ -1,40 +1,9 @@
 use crate::config::{cache_path, Config};
-use chrono::{Local, NaiveDate, NaiveDateTime};
+use chrono::Local;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs;
-
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Icon {
-    Sun,
-    PartlyCloudy,
-    Cloud,
-    Rain,
-    Snow,
-    Storm,
-    Fog,
-    Wind,
-    Drop,
-    Thermo,
-}
-
-/// WMO weather code -> (text, icon)
-pub fn describe(code: u32) -> (&'static str, Icon) {
-    match code {
-        0 => ("Clear", Icon::Sun),
-        1 => ("Mostly clear", Icon::PartlyCloudy),
-        2 => ("Partly cloudy", Icon::PartlyCloudy),
-        3 => ("Cloudy", Icon::Cloud),
-        45 | 48 => ("Fog", Icon::Fog),
-        51..=57 => ("Drizzle", Icon::Rain),
-        61..=67 => ("Rain", Icon::Rain),
-        71..=77 => ("Snow", Icon::Snow),
-        80..=82 => ("Showers", Icon::Rain),
-        85 | 86 => ("Snow showers", Icon::Snow),
-        95..=99 => ("Thunderstorm", Icon::Storm),
-        _ => ("Unknown", Icon::Cloud),
-    }
-}
+use std::time::Duration;
 
 #[derive(Serialize, Deserialize, Clone, Default)]
 pub struct Now {
@@ -82,62 +51,31 @@ pub struct Snapshot {
     pub daily: Vec<Day>,
 }
 
-pub struct DayView {
-    pub label: String,
-    pub temp: f64,
-    pub code: u32,
-    pub wind: f64,
-    pub humidity: f64,
-    pub rain: f64,
-    pub feels: f64,
-}
-
 impl Snapshot {
     pub fn age_secs(&self) -> i64 {
         Local::now().timestamp() - self.fetched
     }
 
-    pub fn hour_at(&self, t: NaiveDateTime) -> Option<&Hour> {
-        let key = t.format("%Y-%m-%dT%H:00").to_string();
-        self.hourly.iter().find(|h| h.time == key)
-    }
-
-    /// Values for the right-hand panel: today = live data, other days = noon values.
-    pub fn day_view(&self, idx: usize) -> Option<DayView> {
-        let day = self.daily.get(idx)?;
-        let label = NaiveDate::parse_from_str(&day.date, "%Y-%m-%d")
-            .map(|d| d.format("%A").to_string())
-            .unwrap_or_default();
-        if idx == 0 {
-            let n = &self.now;
-            return Some(DayView {
-                label,
-                temp: n.temp,
-                code: n.code,
-                wind: n.wind,
-                humidity: n.humidity,
-                rain: n.rain,
-                feels: n.feels,
-            });
+    /// Whether this was fetched for the location now in the config.
+    pub fn matches(&self, cfg: &Config) -> bool {
+        let w = &cfg.weather;
+        self.key == match (w.latitude, w.longitude) {
+            (Some(lat), Some(lon)) => format!("fixed:{lat}:{lon}"),
+            _ if !w.location.is_empty() => format!("city:{}", w.location),
+            _ => "ip".into(),
         }
-        let key = format!("{}T12:00", day.date);
-        let h = self.hourly.iter().find(|h| h.time == key);
-        Some(DayView {
-            label,
-            temp: day.hi,
-            code: day.code,
-            wind: h.map_or(0.0, |h| h.wind),
-            humidity: h.map_or(0.0, |h| h.humidity),
-            rain: day.rain,
-            feels: h.map_or(day.hi, |h| h.feels),
-        })
     }
 }
 
 // ---------------------------------------------------------------- network
 
 fn http_get(url: &str) -> Result<String, String> {
-    let mut resp = ureq::get(url).call().map_err(|e| e.to_string())?;
+    let mut resp = ureq::get(url)
+        .config()
+        .timeout_global(Some(Duration::from_secs(15)))
+        .build()
+        .call()
+        .map_err(|e| e.to_string())?;
     resp.body_mut().read_to_string().map_err(|e| e.to_string())
 }
 
@@ -323,8 +261,12 @@ pub fn save_cache(s: &Snapshot) {
     if let Some(dir) = p.parent() {
         let _ = fs::create_dir_all(dir);
     }
+    // written beside the cache and renamed, so a reader never sees half a file
     if let Ok(j) = serde_json::to_string(s) {
-        let _ = fs::write(p, j);
+        let tmp = p.with_extension(format!("json.{}", std::process::id()));
+        if fs::write(&tmp, j).is_ok() {
+            let _ = fs::rename(tmp, p);
+        }
     }
 }
 

@@ -64,18 +64,8 @@ let
     src = ../skyline;
     cargoLock.lockFile = ../skyline/Cargo.lock;
 
-    nativeBuildInputs = [ pkgs.pkg-config pkgs.wrapGAppsHook4 ];
-    buildInputs = [
-      pkgs.gtk4
-      pkgs.gtk4-layer-shell
-      pkgs.glib
-      pkgs.cairo
-      pkgs.pango
-      pkgs.gdk-pixbuf
-    ];
-
     meta = with pkgs.lib; {
-      description = "SH-ell Skyline dropdown widget";
+      description = "Data helper for the SH-ell Skyline calendar and weather panel";
       mainProgram = "skyline";
       platforms = platforms.linux;
     };

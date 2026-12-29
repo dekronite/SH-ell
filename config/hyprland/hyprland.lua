@@ -380,17 +380,9 @@ hl.bind("SUPER + T",       hl.dsp.exec_cmd("quickshell ipc call theme next"))
 hl.bind("SUPER + W",       hl.dsp.exec_cmd("quickshell ipc call wallpaper next"))
 hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("wallpaper-switcher"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("sh -c 'pkill -x sh-ell-settings || sh-ell-settings'"))
-hl.bind("SUPER + D",       hl.dsp.exec_cmd("sh -c 'pkill -x skyline || skyline'"))
+hl.bind("SUPER + D",       hl.dsp.exec_cmd("quickshell ipc call skyline toggle"))
 
 hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("rofi -show drun"))
-
-hl.layer_rule({
-    name = "skyline-dropdown",
-    match = { namespace = "^skyline$" },
-    animation = "slide top",
-    blur = true,
-    ignore_alpha = 0.2,
-})
 
 hl.layer_rule({
     name = "sh-ell-popup",

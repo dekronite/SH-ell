@@ -23,8 +23,25 @@ Scope {
         function open(): void { Wallpaper.open() }
     }
 
+    IpcHandler {
+        target: "skyline"
+        function toggle(): void {
+            const open = bars.instances.find(w => w.openPopup === "skyline")
+            if (open) {
+                open.openPopup = ""
+                return
+            }
+            // open on the monitor in use
+            const focused = Niri.available ? Niri.workspaces.find(w => w.is_focused)?.output
+                                           : Hyprland.focusedMonitor?.name
+            const bar = bars.instances.find(w => w.screen.name === focused) ?? bars.instances[0]
+            if (bar) bar.openPopup = "skyline"
+        }
+    }
+
     // ---------- bar ----------
     Variants {
+        id: bars
         model: Quickshell.screens
 
         PanelWindow {
@@ -36,6 +53,8 @@ Scope {
             property string openPopup: ""
             // set by the open popup: where it joins the bar
             property var joint: null
+            // the skyline button, if the bar has one
+            property Item skylineAnchor: null
 
             // a popup holds the keyboard, so close it when another monitor is used
             readonly property string focusedOutput: (Niri.available
@@ -80,6 +99,11 @@ Scope {
                 anchors.fill: parent
                 body: body
                 joint: win.joint && win.joint.name === win.openPopup ? win.joint : null
+            }
+
+            SkylinePopup {
+                bar: win
+                target: win.skylineAnchor
             }
 
             Item {

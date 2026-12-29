@@ -8,7 +8,6 @@ const DEFAULT: &str = include_str!("../default_config.toml");
 #[serde(default)]
 pub struct Config {
     pub general: General,
-    pub appearance: Appearance,
     pub calendar: Calendar,
     pub weather: Weather,
     pub keybinds: Keybinds,
@@ -17,62 +16,12 @@ pub struct Config {
 #[derive(Deserialize, Clone)]
 #[serde(default)]
 pub struct General {
-    pub monitor: i32,
-    pub layer: String,
-    pub anchor: String,
-    pub margin_top: i32,
-    pub margin_right: i32,
-    pub margin_bottom: i32,
-    pub margin_left: i32,
-    pub namespace: String,
     pub time_format: String,
     pub units: String,
 }
 impl Default for General {
     fn default() -> Self {
-        Self {
-            monitor: -1,
-            layer: "bottom".into(),
-            anchor: "center".into(),
-            margin_top: 0,
-            margin_right: 0,
-            margin_bottom: 0,
-            margin_left: 0,
-            namespace: "skyline".into(),
-            time_format: "24h".into(),
-            units: "metric".into(),
-        }
-    }
-}
-
-#[derive(Deserialize, Clone)]
-#[serde(default)]
-pub struct Appearance {
-    pub font_family: String,
-    pub font_size: u32,
-    pub base_color: String,
-    pub opacity: f64,
-    pub panel_opacity: f64,
-    pub accent: String,
-    pub text: String,
-    pub muted: String,
-    pub border_radius: u32,
-    pub panel_radius: u32,
-}
-impl Default for Appearance {
-    fn default() -> Self {
-        Self {
-            font_family: "JetBrains Mono".into(),
-            font_size: 13,
-            base_color: "#1e1a29".into(),
-            opacity: 0.80,
-            panel_opacity: 0.30,
-            accent: "#e8e6ee".into(),
-            text: "#f4f1fa".into(),
-            muted: "#8d86a0".into(),
-            border_radius: 22,
-            panel_radius: 16,
-        }
+        Self { time_format: "24h".into(), units: "metric".into() }
     }
 }
 
@@ -163,6 +112,30 @@ impl Config {
     pub fn h12(&self) -> bool {
         self.general.time_format.eq_ignore_ascii_case("12h")
     }
+
+    pub fn refresh_secs(&self) -> i64 {
+        (self.weather.refresh_minutes.max(5) * 60) as i64
+    }
+
+    /// The settings the panel needs.
+    pub fn for_panel(&self) -> serde_json::Value {
+        let k = &self.keybinds;
+        serde_json::json!({
+            "h12": self.h12(),
+            "imperial": self.imperial(),
+            "weekStartsMonday": self.calendar.week_starts_monday,
+            "showOverflowDays": self.calendar.show_overflow_days,
+            "stepHours": self.weather.step_hours.clamp(1, 6),
+            "refreshSecs": self.refresh_secs(),
+            "keys": {
+                "close": k.close,
+                "prevMonth": k.prev_month,
+                "nextMonth": k.next_month,
+                "prevDay": k.prev_day,
+                "nextDay": k.next_day,
+            },
+        })
+    }
 }
 
 pub fn cache_path() -> PathBuf {
@@ -170,19 +143,4 @@ pub fn cache_path() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
         .join(APP)
         .join("weather.json")
-}
-
-pub fn rgb255(hex: &str) -> (u8, u8, u8) {
-    let h = hex.trim().trim_start_matches('#');
-    let p = |i: usize| {
-        h.get(i..i + 2)
-            .and_then(|s| u8::from_str_radix(s, 16).ok())
-            .unwrap_or(255)
-    };
-    (p(0), p(2), p(4))
-}
-
-pub fn rgb(hex: &str) -> (f64, f64, f64) {
-    let (r, g, b) = rgb255(hex);
-    (r as f64 / 255.0, g as f64 / 255.0, b as f64 / 255.0)
 }

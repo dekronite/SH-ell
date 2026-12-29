@@ -55,10 +55,6 @@ layer-rule {
     }
 }
 
-layer-rule {
-    match namespace="^skyline$"
-}
-
 window-rule {
     match title="^SH-ell Settings$"
     open-floating true
@@ -75,7 +71,7 @@ binds {
     Mod+W { spawn "quickshell" "ipc" "call" "wallpaper" "next"; }
     Mod+T { spawn "quickshell" "ipc" "call" "theme" "next"; }
     Mod+Shift+S { spawn "sh" "-c" "pkill -x sh-ell-settings || sh-ell-settings"; }
-    Mod+D { spawn "sh" "-c" "pkill -x skyline || skyline"; }
+    Mod+D { spawn "quickshell" "ipc" "call" "skyline" "toggle"; }
 
     Mod+C { close-window; }
     Mod+V { toggle-window-floating; }

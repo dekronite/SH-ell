@@ -30,7 +30,7 @@ What is included
 - quickshell/ - top bar, theme switcher, system stats, and IPC handlers
 - wallpaper-switcher/ - Wayland wallpaper daemon, OpenGL ES 2 carousel picker, and shader transitions
 - sh-ell-settings/ - dropdown settings app for themes, wallpapers, wallpaper-switcher options, audio, and display
-- skyline/ - GTK4 calendar and weather dropdown widget
+- skyline/ - weather data helper for the calendar and weather panel, which Quickshell draws
 - config/ - ready-to-use configs for Hyprland (config/hyprland/hyprland.lua) and Niri (config/niri/config.kdl)
 - nixos/ - Nix package definitions, NixOS module, and Home Manager module
 
@@ -73,7 +73,9 @@ A widget is a name, or an object with options:
 
 Popups
 
-The theme menu grows out of the bar on whichever edge it is on. Click outside or press Escape to close it.
+The theme menu and Skyline (calendar and weather) grow out of the bar on whichever edge it is on. Click outside or press Escape to close them. Skyline opens from its bar widget, or with quickshell ipc call skyline toggle.
+
+Skyline follows the bar's colours, opacity and font. ~/.config/skyline/config.toml sets the location, units, time format, calendar and keys; see skyline/default_config.toml.
 
 Building on NixOS
 
