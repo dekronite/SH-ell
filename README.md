@@ -77,6 +77,8 @@ The theme menu and Skyline (calendar and weather) grow out of the bar on whichev
 
 Skyline follows the bar's colours, opacity and font. ~/.config/skyline/config.toml sets the location, units, time format, calendar and keys; see skyline/default_config.toml.
 
+The Bar page of sh-ell-settings edits everything in bar.json, including which widgets are in start, center and end. Keys it does not know are kept.
+
 Building on NixOS
 
 git clone https://github.com/dekronite/SH-ell.git

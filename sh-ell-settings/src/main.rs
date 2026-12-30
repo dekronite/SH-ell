@@ -1,10 +1,13 @@
 mod anim;
+mod bar_cfg;
+mod bar_page;
 mod config;
 mod ipc;
 mod theme;
 mod wallpaper_cfg;
 mod widgets;
 
+use bar_cfg::BarFile;
 use anim::{out_cubic, out_expo, AnimBank};
 use config::{load_config, save_config_atomic, spawn_config_watcher, ShEllConfig};
 use eframe::egui::{self, Align2, Color32, CornerRadius, Id, Pos2, Rect, Sense, Stroke, Vec2};
@@ -120,6 +123,8 @@ impl Tab {
 
 struct SettingsApp {
     cfg: ShEllConfig,
+    bar: BarFile,
+    bar_dirty_at: Option<Instant>,
     wallpaper_cfg: WallpaperSwitcherConfig,
     wallpaper_state: WallpaperSwitcherState,
     presets: Vec<ThemePreset>,
@@ -165,6 +170,8 @@ impl SettingsApp {
         };
         Self {
             cfg,
+            bar: BarFile::open(bar_cfg::path()),
+            bar_dirty_at: None,
             wallpaper_cfg,
             wallpaper_state,
             presets,
@@ -203,6 +210,14 @@ impl SettingsApp {
         }
     }
 
+    fn save_bar(&mut self) {
+        self.bar_dirty_at = None;
+        match self.bar.save() {
+            Ok(()) => self.set_status("Saved bar.json"),
+            Err(e) => self.set_status(format!("Error saving bar.json: {e}")),
+        }
+    }
+
     fn refresh_wallpapers(&mut self) {
         self.wallpaper_state = WallpaperSwitcherState::load();
         self.active_wallpaper = self.wallpaper_state.active_path();
@@ -215,6 +230,7 @@ impl Drop for SettingsApp {
         if self.wp_dirty_at.is_some() {
             let _ = self.wallpaper_cfg.save();
         }
+        let _ = self.bar.save();
     }
 }
 
@@ -275,6 +291,7 @@ impl eframe::App for SettingsApp {
                 ch = true;
             }
             if ch {
+                self.bar.reload();
                 let d = load_config();
                 if d != self.cfg {
                     self.cfg = d;
@@ -299,6 +316,14 @@ impl eframe::App for SettingsApp {
         if let Some(t) = self.wp_dirty_at {
             if t.elapsed() >= Duration::from_millis(250) {
                 self.flush_wp_now();
+            } else {
+                ctx.request_repaint_after(Duration::from_millis(80));
+            }
+        }
+        // saved shortly after the last change, so dragging a slider writes once
+        if let Some(t) = self.bar_dirty_at {
+            if t.elapsed() >= Duration::from_millis(250) {
+                self.save_bar();
             } else {
                 ctx.request_repaint_after(Duration::from_millis(80));
             }
@@ -579,6 +604,26 @@ impl eframe::App for SettingsApp {
                                 });
                             }
                         }
+                        Tab::Bar => {
+                            if let Some(e) = &self.bar.error {
+                                ui.label(egui::RichText::new(e).font(body_font(13.0)).color(pal.red));
+                                ui.label("Fix the file to edit it here; it has been left as it is.");
+                            } else {
+                                let was_dirty = self.bar.dirty;
+                                // every change restarts the wait
+                                self.bar.dirty = false;
+                                if self.sub_tab == 1 {
+                                    bar_page::widgets(ui, &pal, r, &mut self.bar);
+                                } else {
+                                    bar_page::appearance(ui, &pal, r, &mut self.bar);
+                                }
+                                if self.bar.dirty {
+                                    self.bar_dirty_at = Some(Instant::now());
+                                    ui.ctx().request_repaint();
+                                }
+                                self.bar.dirty |= was_dirty;
+                            }
+                        }
                         Tab::Display => {
                             self.render_display(ui, &pal, r, dt, &hl, &mut dirty_gamma);
                         }
@@ -717,7 +762,13 @@ impl SettingsApp {
                 "Color temperature and extra software dimming",
             ),
         ];
-        for &(id, title, tab, sub, desc) in hits {
+        let bar_hits: &[(&str, &str, Tab, usize, &str)] = &[
+            ("bar", "Bar Layout & Appearance", Tab::Bar, 0,
+             "position, style, length, thickness, margin, radius, opacity, shadow, border, font, colours, spacing, padding"),
+            ("bar_modules", "Bar Widgets", Tab::Bar, 1,
+             "add, remove, reorder start, center and end: clock, launcher, workspaces, title, media, volume, skyline"),
+        ];
+        for &(id, title, tab, sub, desc) in bar_hits.iter().chain(hits) {
             if title.to_lowercase().contains(q) || desc.to_lowercase().contains(q) {
                 let resp = egui::Frame::new()
                     .fill(alpha_c(pal.surface0, 0.5))
