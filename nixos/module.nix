@@ -28,8 +28,7 @@ in
         shellPkgs.wallpaper-switcher
         shellPkgs.sh-ell-settings
         shellPkgs.skyline
-        shellPkgs.sh-ell-quickshell
-        pkgs.quickshell
+        shellPkgs.sh-ell-shell
         pkgs.rofi
         pkgs.curl
         pkgs.ffmpeg-headless

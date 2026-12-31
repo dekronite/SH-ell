@@ -43,18 +43,13 @@ in
         shellPkgs.wallpaper-switcher
         shellPkgs.sh-ell-settings
         shellPkgs.skyline
-        pkgs.quickshell
+        shellPkgs.sh-ell-shell
         pkgs.rofi
         pkgs.curl
         pkgs.ffmpeg-headless
         pkgs.fontconfig
       ]
       ++ lib.optional cfg.enableVideoWallpapers pkgs.mpvpaper;
-
-    xdg.configFile."quickshell" = {
-      source = ../quickshell;
-      recursive = true;
-    };
 
     xdg.configFile."niri/config.kdl" = lib.mkIf (cfg.compositor == "niri") {
       source = ../config/niri/config.kdl;

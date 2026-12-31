@@ -8,7 +8,6 @@ use std::sync::mpsc;
 #[serde(default, rename_all = "camelCase")]
 pub struct ShEllConfig {
     pub general: GeneralConfig,
-    #[serde(alias = "theme")]
     pub appearance: AppearanceConfig,
     pub bar: BarConfig,
     pub dock: DockConfig,

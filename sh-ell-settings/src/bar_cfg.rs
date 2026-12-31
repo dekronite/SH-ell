@@ -1,4 +1,4 @@
-//! ~/.config/sh-ell/bar.json, the file the Quickshell bar reads.
+//! ~/.config/sh-ell/bar.json, the file the bar reads.
 //!
 //! It is edited as plain JSON and only the keys being changed are touched, so
 //! unknown keys, widget options and key order survive a save.
@@ -10,31 +10,30 @@ use std::path::{Path, PathBuf};
 
 pub const SECTIONS: [&str; 3] = ["start", "center", "end"];
 
-pub const WIDGETS: [&str; 12] = [
+pub const WIDGETS: [&str; 11] = [
     "launcher", "workspaces", "title", "clock", "media", "cpu", "ram", "gpu", "volume",
-    "wallpaper", "skyline", "settings",
+    "skyline", "settings",
 ];
 
-/// What the bar uses for keys that are not set; mirrors quickshell/Config.qml.
+/// What the bar uses for keys that are not set; mirrors shell/src/config.rs.
 fn defaults() -> Value {
     json!({
         "position": "top",
         "style": "floating",
         "length": 1.0,
-        "thickness": 40,
-        "margin": { "edge": 6, "side": 8 },
-        "radius": 20,
-        "opacity": 0.4,
+        "thickness": 38,
+        "margin": { "edge": 6, "side": 10 },
+        "radius": 12,
+        "opacity": 0.45,
         "blur": true,
         "shadow": 0,
-        "border": { "width": 1, "color": "" },
-        "colors": { "background": "", "surface": "", "text": "", "accent": "", "accent2": "", "muted": "" },
+        "border": { "width": 1 },
         "font": { "family": "", "size": 13 },
         "spacing": 14,
         "padding": 12,
         "start": ["workspaces", "title"],
         "center": ["clock"],
-        "end": ["media", "cpu", "ram", "gpu", "volume", "wallpaper", "skyline", "settings", "launcher"]
+        "end": ["media", "cpu", "ram", "gpu", "volume", "skyline", "settings", "launcher"]
     })
 }
 

@@ -49,7 +49,15 @@ blur {
     saturation 1.0
 }
 
-spawn-at-startup "quickshell"
+spawn-at-startup "sh-ell"
+
+// blur what is really behind the popup, windows included
+layer-rule {
+    match namespace="^sh-ell-popup$"
+    background-effect {
+        xray false
+    }
+}
 
 layer-rule {
     match namespace="^wallpaper-switcher-bg$"
@@ -76,9 +84,9 @@ binds {
     Mod+Q { spawn "kitty"; }
     Mod+Space { spawn "rofi" "-show" "drun"; }
     Mod+Shift+W { spawn "wallpaper-switcher"; }
-    Mod+W { spawn "quickshell" "ipc" "call" "wallpaper" "next"; }
+    Mod+W { spawn "sh-ell" "wallpaper" "next"; }
     Mod+Shift+S { spawn "sh" "-c" "pkill -x sh-ell-settings || sh-ell-settings"; }
-    Mod+D { spawn "quickshell" "ipc" "call" "skyline" "toggle"; }
+    Mod+D { spawn "sh-ell" "skyline" "toggle"; }
 
     Mod+C { close-window; }
     Mod+V { toggle-window-floating; }

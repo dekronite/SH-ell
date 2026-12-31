@@ -1,5 +1,5 @@
 {
-  description = "SH-ell - Modular Wayland desktop shell with Quickshell, wallpaper-switcher, sh-ell-settings, and skyline";
+  description = "SH-ell - Modular Wayland desktop shell with a Rust bar, wallpaper-switcher, sh-ell-settings, and skyline";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -31,8 +31,9 @@
               shellPkgs.wallpaper-switcher
               shellPkgs.sh-ell-settings
               shellPkgs.skyline
+              shellPkgs.sh-ell-shell
             ];
-            packages = [ pkgs.cargo pkgs.rustc pkgs.clippy pkgs.rustfmt pkgs.quickshell ];
+            packages = [ pkgs.cargo pkgs.rustc pkgs.clippy pkgs.rustfmt ];
             LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
               pkgs.libGL
               pkgs.wayland

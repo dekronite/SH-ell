@@ -1,6 +1,6 @@
 use egui::Color32;
 
-/// The default appearance; mirrors quickshell/Config.qml.
+/// The default appearance; mirrors shell/src/draw.rs.
 #[derive(Clone, Copy, Debug)]
 pub struct Palette {
     pub base: Color32,

@@ -1,6 +1,6 @@
 # SH-ell Compositor Configurations
 
-Ready-to-use compositor configurations pre-wired with **SH-ell** (`quickshell`, `wallpaper-switcher`, `sh-ell-settings`, and `skyline`):
+Ready-to-use compositor configurations pre-wired with **SH-ell** (`sh-ell`, `wallpaper-switcher`, `sh-ell-settings`, and `skyline`):
 
 - **Hyprland (Lua)**: [`hyprland/hyprland.lua`](hyprland/hyprland.lua)
   - Copy or symlink to `~/.config/hypr/hyprland.lua`

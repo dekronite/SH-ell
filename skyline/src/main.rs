@@ -1,4 +1,4 @@
-//! Data helper for the Skyline panel, which Quickshell draws.
+//! Data helper for the Skyline panel, which the shell draws.
 //!
 //! `skyline`        opens or closes the panel
 //! `skyline fetch`  prints settings and weather as JSON, one object per line:
@@ -26,11 +26,11 @@ fn main() -> ExitCode {
 }
 
 fn toggle() -> ExitCode {
-    match Command::new("quickshell").args(["ipc", "call", "skyline", "toggle"]).status() {
+    match Command::new("sh-ell").args(["skyline", "toggle"]).status() {
         Ok(s) if s.success() => ExitCode::SUCCESS,
         Ok(_) => ExitCode::FAILURE,
         Err(e) => {
-            eprintln!("skyline: cannot run quickshell: {e}");
+            eprintln!("skyline: cannot run sh-ell: {e}");
             ExitCode::FAILURE
         }
     }

@@ -630,7 +630,7 @@ impl eframe::App for SettingsApp {
                                         "info",
                                         self.active_tab.icon(),
                                         "SH-ell Settings",
-                                        "Synced with ~/.config/sh-ell/settings.json, ~/.config/wallpaper-switcher/config.toml & Quickshell",
+                                        "Synced with ~/.config/sh-ell/settings.json, ~/.config/wallpaper-switcher/config.toml & the bar",
                                         &hl,
                                     ),
                                     |ui| {
@@ -743,7 +743,7 @@ impl SettingsApp {
         ];
         let bar_hits: &[(&str, &str, Tab, usize, &str)] = &[
             ("bar", "Bar Layout & Appearance", Tab::Bar, 0,
-             "position, style, length, thickness, margin, radius, opacity, shadow, border, font, colours, spacing, padding"),
+             "position, style, length, thickness, margin, radius, opacity, shadow, border, blur, font, spacing, padding"),
             ("bar_modules", "Bar Widgets", Tab::Bar, 1,
              "add, remove, reorder start, center and end: clock, launcher, workspaces, title, media, volume, skyline"),
         ];

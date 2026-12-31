@@ -373,13 +373,13 @@ hl.window_rule({
 })
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("quickshell")
+    hl.exec_cmd("sh-ell")
 end)
 
-hl.bind("SUPER + W",       hl.dsp.exec_cmd("quickshell ipc call wallpaper next"))
+hl.bind("SUPER + W",       hl.dsp.exec_cmd("sh-ell wallpaper next"))
 hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("wallpaper-switcher"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("sh -c 'pkill -x sh-ell-settings || sh-ell-settings'"))
-hl.bind("SUPER + D",       hl.dsp.exec_cmd("quickshell ipc call skyline toggle"))
+hl.bind("SUPER + D",       hl.dsp.exec_cmd("sh-ell skyline toggle"))
 
 hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("rofi -show drun"))
 

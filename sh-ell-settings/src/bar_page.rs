@@ -1,7 +1,7 @@
 //! The Bar page: every key of bar.json.
 
 use crate::bar_cfg::{BarFile, SECTIONS, WIDGETS};
-use crate::palette::{parse_hex, Palette};
+use crate::palette::Palette;
 use crate::widgets::{
     blob_divider, body_font, settings_blob, settings_row, SettingsRowProps,
 };
@@ -78,31 +78,6 @@ fn text_field(
     (response.changed() && accept(&text)).then_some(text)
 }
 
-fn is_colour(s: &str) -> bool {
-    match s.strip_prefix('#') {
-        Some(hex) => matches!(hex.len(), 3 | 6 | 8) && hex.chars().all(|c| c.is_ascii_hexdigit()),
-        None => s.is_empty(),
-    }
-}
-
-/// "" means the default colour.
-fn colour(ui: &mut Ui, pal: &Palette, bar: &mut BarFile, key: &str) {
-    let current = bar.get(key).as_str().unwrap_or("").to_string();
-    // the row lays controls out from the right
-    if ui.add_enabled(!current.is_empty(), egui::Button::new("Default")).clicked() {
-        bar.set(key, "".into());
-    }
-    if let Some(text) = text_field(ui, egui::Id::new(key), &current, "default", 80.0, is_colour) {
-        bar.set(key, text.into());
-    }
-    // the picker edits #rrggbb only; other forms stay as typed
-    let rgb = parse_hex(&current, pal.surface0);
-    let mut picked = [rgb.r(), rgb.g(), rgb.b()];
-    if (current.is_empty() || current.len() == 7) && ui.color_edit_button_srgb(&mut picked).changed() {
-        bar.set(key, format!("#{:02x}{:02x}{:02x}", picked[0], picked[1], picked[2]).into());
-    }
-}
-
 pub fn appearance(ui: &mut Ui, pal: &Palette, r: f32, bar: &mut BarFile) {
     heading(ui, pal, "Bar");
     settings_blob(ui, pal, r, 1.0, |ui| {
@@ -113,7 +88,7 @@ pub fn appearance(ui: &mut Ui, pal: &Palette, r: f32, bar: &mut BarFile) {
         row(ui, pal, r, "Style", "attached is square against the edge, concave has inverted corners", |ui| {
             choice(ui, bar, "style", &["floating", "attached", "concave"])
         });
-        row(ui, pal, r, "Blur", "Blur behind the bar; the compositor sets its strength", |ui| {
+        row(ui, pal, r, "Blur", "Frosted glass; its strength is the blur setting of the compositor", |ui| {
             let mut on = bar.get("blur").as_bool().unwrap_or(true);
             if ui.checkbox(&mut on, "").changed() {
                 bar.set("blur", on.into());
@@ -147,22 +122,6 @@ pub fn appearance(ui: &mut Ui, pal: &Palette, r: f32, bar: &mut BarFile) {
         });
         blob_divider(ui, pal);
         row(ui, pal, r, "Size", "Pixels", |ui| number(ui, bar, "font.size", 8.0, 32.0, 0));
-    });
-
-    heading(ui, pal, "Colours");
-    settings_blob(ui, pal, r, 1.0, |ui| {
-        row(ui, pal, r, "Border", "#rrggbb, or the default colour", |ui| colour(ui, pal, bar, "border.color"));
-        for (key, title) in [
-            ("colors.background", "Background"),
-            ("colors.surface", "Surface"),
-            ("colors.text", "Text"),
-            ("colors.accent", "Accent"),
-            ("colors.accent2", "Second accent"),
-            ("colors.muted", "Muted"),
-        ] {
-            blob_divider(ui, pal);
-            row(ui, pal, r, title, "#rrggbb, or the default colour", |ui| colour(ui, pal, bar, key));
-        }
     });
 }
 

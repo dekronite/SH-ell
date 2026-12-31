@@ -71,19 +71,38 @@ let
     };
   };
 
-  sh-ell-quickshell = pkgs.stdenvNoCC.mkDerivation {
-    pname = "sh-ell-quickshell";
+  sh-ell-shell = pkgs.rustPlatform.buildRustPackage {
+    pname = "sh-ell-shell";
     version = "0.1.0";
-    src = ../quickshell;
+    src = ../shell;
+    cargoLock.lockFile = ../shell/Cargo.lock;
 
-    installPhase = ''
-      mkdir -p $out/share/sh-ell/quickshell
-      cp -r ./* $out/share/sh-ell/quickshell/
-      chmod +x $out/share/sh-ell/quickshell/scripts/*.sh
+    nativeBuildInputs = [ pkgs.pkg-config pkgs.makeWrapper ];
+    buildInputs = [ pkgs.libxkbcommon ];
+
+    postInstall = ''
+      install -Dm644 assets/default.jpg $out/share/sh-ell/default.jpg
+    '';
+
+    postFixup = ''
+      wrapProgram $out/bin/sh-ell \
+        --set-default SH_ELL_ASSETS $out/share/sh-ell \
+        --suffix PATH : ${pkgs.lib.makeBinPath [
+          skyline
+          wallpaper-switcher
+          sh-ell-settings
+          pkgs.fontconfig
+          pkgs.playerctl
+          pkgs.wireplumber
+          pkgs.pulseaudio # pactl only
+          pkgs.procps
+          pkgs.rofi
+        ]}
     '';
 
     meta = with pkgs.lib; {
-      description = "SH-ell Quickshell bar and shell configuration";
+      description = "SH-ell bar and popups";
+      mainProgram = "sh-ell";
       platforms = platforms.linux;
     };
   };
@@ -94,7 +113,7 @@ let
       wallpaper-switcher
       sh-ell-settings
       skyline
-      sh-ell-quickshell
+      sh-ell-shell
     ];
     meta = with pkgs.lib; {
       description = "SH-ell desktop shell suite";
@@ -103,6 +122,6 @@ let
   };
 in
 {
-  inherit wallpaper-switcher sh-ell-settings skyline sh-ell-quickshell sh-ell;
+  inherit wallpaper-switcher sh-ell-settings skyline sh-ell-shell sh-ell;
   default = sh-ell;
 }
