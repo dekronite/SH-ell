@@ -40,6 +40,11 @@ fn fetch() {
     // Named apart from the toggle, so that `pkill -x skyline || skyline` from an
     // older keybind does not hit a fetch in progress.
     let _ = std::fs::write("/proc/self/comm", "skyline-fetch");
+    // fails only if a provider is already installed
+    // deprecated only for lacking post-quantum key exchange, which this does not need
+    #[allow(deprecated)]
+    let provider = rustls::crypto::ring::default_provider();
+    let _ = provider.install_default();
     let cfg = config::Config::load();
     let cached = weather::load_cache(&cfg);
     let fresh = cached.as_ref().is_some_and(|s| {
