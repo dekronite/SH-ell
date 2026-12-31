@@ -30,8 +30,8 @@ layout {
 
     focus-ring {
         width 2
-        active-color "#a67be0"
-        inactive-color "#3a3650"
+        active-color "#8fc2c4"
+        inactive-color "#204351"
     }
 
     border {
@@ -40,6 +40,14 @@ layout {
 }
 
 prefer-no-csd
+
+// strength of all blur, the bar's included: more passes or offset is blurrier
+blur {
+    passes 3
+    offset 3.0
+    noise 0.02
+    saturation 1.0
+}
 
 spawn-at-startup "quickshell"
 
@@ -69,7 +77,6 @@ binds {
     Mod+Space { spawn "rofi" "-show" "drun"; }
     Mod+Shift+W { spawn "wallpaper-switcher"; }
     Mod+W { spawn "quickshell" "ipc" "call" "wallpaper" "next"; }
-    Mod+T { spawn "quickshell" "ipc" "call" "theme" "next"; }
     Mod+Shift+S { spawn "sh" "-c" "pkill -x sh-ell-settings || sh-ell-settings"; }
     Mod+D { spawn "quickshell" "ipc" "call" "skyline" "toggle"; }
 

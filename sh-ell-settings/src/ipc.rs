@@ -1,5 +1,4 @@
-use crate::config::{AudioConfig, DisplayConfig, ShEllConfig};
-use std::fs;
+use crate::config::{AudioConfig, DisplayConfig};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
@@ -10,18 +9,6 @@ fn run(cmd: &str, args: &[&str]) {
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn();
-}
-
-pub fn read_active_qs_theme_idx() -> Option<usize> {
-    let state = dirs::state_dir().or_else(|| dirs::home_dir().map(|h| h.join(".local/state")))?;
-    let primary = state.join("sh-ell/theme");
-    let legacy = state.join("rice/theme");
-    let raw = fs::read_to_string(&primary).or_else(|_| fs::read_to_string(&legacy)).ok()?;
-    raw.trim().parse::<usize>().ok()
-}
-
-pub fn set_quickshell_theme(idx: usize) {
-    run("quickshell", &["ipc", "call", "theme", "set", &idx.to_string()]);
 }
 
 pub fn set_wallpaper(path: &str) {
@@ -72,11 +59,8 @@ pub fn apply_audio(a: &AudioConfig) {
     );
 }
 
-pub fn apply_shell_reload(cfg: &ShEllConfig) {
+pub fn apply_shell_reload() {
     run("sh-ell", &["ipc", "reload-config"]);
-    if cfg.theme.matugen {
-        run("sh-ell", &["theme", "apply", "--mode", &cfg.theme.mode, "--scheme", &cfg.theme.scheme_type]);
-    }
 }
 
 #[allow(dead_code)]

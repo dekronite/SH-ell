@@ -1,8 +1,8 @@
 use crate::anim::{out_back, out_cubic, AnimBank};
-use crate::theme::{lerp_color, lighten, ThemePalette, ThemePreset};
+use crate::palette::{lerp_color, lighten, Palette};
 use egui::{
     Align, Align2, Color32, CornerRadius, CursorIcon, FontData, FontDefinitions, FontFamily,
-    FontId, Id, Layout, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, Vec2,
+    FontId, Id, Layout, Pos2, Rect, Sense, Stroke, Ui, Vec2,
 };
 use std::sync::Arc;
 
@@ -21,7 +21,7 @@ pub fn alpha_c(c: Color32, a: f32) -> Color32 {
     Color32::from_rgba_unmultiplied(c.r(), c.g(), c.b(), ((c.a() as f32 / 255.0) * a * 255.0).round().clamp(0.0, 255.0) as u8)
 }
 
-pub fn settings_blob(ui: &mut Ui, pal: &ThemePalette, radius: f32, opacity: f32, add_contents: impl FnOnce(&mut Ui)) {
+pub fn settings_blob(ui: &mut Ui, pal: &Palette, radius: f32, opacity: f32, add_contents: impl FnOnce(&mut Ui)) {
     egui::Frame::new().fill(alpha_c(pal.surface0, 0.45 * opacity)).corner_radius(CornerRadius::same(radius.round() as u8))
         .inner_margin(egui::Margin::symmetric(0, 2)).show(ui, |ui| {
             ui.set_min_width(ui.available_width());
@@ -30,7 +30,7 @@ pub fn settings_blob(ui: &mut Ui, pal: &ThemePalette, radius: f32, opacity: f32,
         });
 }
 
-pub fn blob_divider(ui: &mut Ui, pal: &ThemePalette) {
+pub fn blob_divider(ui: &mut Ui, pal: &Palette) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
     ui.painter().rect_filled(Rect::from_min_max(Pos2::new(rect.min.x + 14.0, rect.min.y), Pos2::new(rect.max.x - 14.0, rect.max.y)), 0.0, alpha_c(pal.surface1, 0.35));
 }
@@ -40,7 +40,7 @@ pub struct SettingsRowProps<'a> {
     pub standalone: bool, pub highlight_flash: f32, pub dimmed: bool,
 }
 
-pub fn settings_row(ui: &mut Ui, pal: &ThemePalette, radius: f32, opacity: f32, props: SettingsRowProps<'_>, add_control: impl FnOnce(&mut Ui)) -> Rect {
+pub fn settings_row(ui: &mut Ui, pal: &Palette, radius: f32, opacity: f32, props: SettingsRowProps<'_>, add_control: impl FnOnce(&mut Ui)) -> Rect {
     let mut bg = if props.standalone { alpha_c(pal.surface0, 0.45 * opacity) } else { Color32::TRANSPARENT };
     if props.highlight_flash > 0.001 { bg = lerp_color(bg, pal.mauve, props.highlight_flash * 0.25); }
     let frame_resp = egui::Frame::new().fill(bg)
@@ -72,7 +72,7 @@ pub fn settings_row(ui: &mut Ui, pal: &ThemePalette, radius: f32, opacity: f32, 
 }
 
 pub fn settings_group_id(
-    ui: &mut Ui, anim: &mut AnimBank, pal: &ThemePalette, radius: f32, opacity: f32, dt: f32, dirty: &mut bool,
+    ui: &mut Ui, anim: &mut AnimBank, pal: &Palette, radius: f32, opacity: f32, dt: f32, dirty: &mut bool,
     props: SettingsRowProps<'_>, expanded: bool,
     add_header_control: impl FnOnce(&mut Ui, &mut AnimBank, &mut bool),
     add_sub_settings: impl FnOnce(&mut Ui, &mut AnimBank, &mut bool),
@@ -100,7 +100,7 @@ pub fn settings_group_id(
     header_rect
 }
 
-pub fn settings_toggle(ui: &mut Ui, anim: &mut AnimBank, pal: &ThemePalette, id_str: &str, value: &mut bool, dt: f32) -> bool {
+pub fn settings_toggle(ui: &mut Ui, anim: &mut AnimBank, pal: &Palette, id_str: &str, value: &mut bool, dt: f32) -> bool {
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(42.0, 22.0), Sense::click());
     if resp.hovered() { ui.ctx().set_cursor_icon(CursorIcon::PointingHand); }
     let mut changed = false;
@@ -117,7 +117,7 @@ pub fn settings_toggle(ui: &mut Ui, anim: &mut AnimBank, pal: &ThemePalette, id_
     changed
 }
 
-pub fn settings_slider<T: egui::emath::Numeric + std::fmt::Display>(ui: &mut Ui, pal: &ThemePalette, value: &mut T, range: std::ops::RangeInclusive<T>, suffix: &str) -> bool {
+pub fn settings_slider<T: egui::emath::Numeric + std::fmt::Display>(ui: &mut Ui, pal: &Palette, value: &mut T, range: std::ops::RangeInclusive<T>, suffix: &str) -> bool {
     let mut changed = false;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 10.0;
@@ -137,26 +137,9 @@ pub fn settings_dropdown(ui: &mut Ui, id_str: &str, current: &mut String, option
     changed
 }
 
-pub fn theme_preset_tile(ui: &mut Ui, pal: &ThemePalette, preset: &ThemePreset, selected: bool, radius: f32) -> bool {
-    let (rect, resp) = ui.allocate_exact_size(Vec2::new(146.0, 56.0), Sense::click());
-    if resp.hovered() { ui.ctx().set_cursor_icon(CursorIcon::PointingHand); }
-    let fill = if selected { alpha_c(pal.mauve, 0.2) } else if resp.hovered() { alpha_c(pal.surface1, 0.55) } else { alpha_c(pal.surface0, 0.45) };
-    let stroke = if selected { Stroke::new(1.5_f32, pal.mauve) } else { Stroke::new(1.0_f32, alpha_c(pal.surface2, 0.4)) };
-    let r = (radius * 0.75).round() as u8;
-    ui.painter().rect_filled(rect, CornerRadius::same(r), fill);
-    ui.painter().rect_stroke(rect, CornerRadius::same(r), stroke, StrokeKind::Inside);
-    ui.painter().text(Pos2::new(rect.min.x + 10.0, rect.min.y + 16.0), Align2::LEFT_CENTER, &preset.name, body_font(12.0), if selected { pal.mauve } else { pal.text });
-    for (i, col) in [preset.palette.base, preset.palette.mauve, preset.palette.blue, preset.palette.green, preset.palette.peach].iter().enumerate() {
-        let p = Pos2::new(rect.min.x + 15.0 + (i as f32) * 16.0, rect.max.y - 15.0);
-        ui.painter().circle_filled(p, 5.0, *col);
-        ui.painter().circle_stroke(p, 5.0, Stroke::new(0.8_f32, alpha_c(pal.crust, 0.6)));
-    }
-    resp.clicked()
-}
-
-pub fn settings_color_hex(ui: &mut Ui, pal: &ThemePalette, hex_str: &mut String) -> bool {
+pub fn settings_color_hex(ui: &mut Ui, pal: &Palette, hex_str: &mut String) -> bool {
     let mut changed = false;
-    let cur = crate::theme::parse_hex(hex_str, pal.surface0);
+    let cur = crate::palette::parse_hex(hex_str, pal.surface0);
     let mut srgb = [cur.r(), cur.g(), cur.b()];
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 8.0;

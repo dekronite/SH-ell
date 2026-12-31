@@ -100,6 +100,46 @@ LazyLoader {
         WlrLayershell.namespace: "sh-ell-popup"
         color: "transparent"
 
+        BackgroundEffect.blurRegion: Config.blur ? glass : null
+
+        // the panel without its shadow, and the curves into the bar
+        Region {
+            id: glass
+            readonly property string edge: window.edge
+            readonly property int r: Math.min(Config.radius, 20)
+            // corner of the panel nearest the screen's top left
+            readonly property int left: panel.x + (!window.vertical ? popup.pad : edge === "left" ? 0 : Config.shadow)
+            readonly property int top: panel.y + (window.vertical ? popup.pad : edge === "top" ? 0 : Config.shadow)
+
+            x: left
+            y: top
+            width: window.vertical ? window.away : window.along
+            height: window.vertical ? window.along : window.away
+            topLeftRadius: edge === "bottom" || edge === "right" ? r : 0
+            topRightRadius: edge === "bottom" || edge === "left" ? r : 0
+            bottomLeftRadius: edge === "top" || edge === "right" ? r : 0
+            bottomRightRadius: edge === "top" || edge === "left" ? r : 0
+
+            Flare {
+                size: window.flareStart ? popup.flare : 0
+                x: glass.edge === "left" ? glass.left
+                 : glass.edge === "right" ? glass.left + glass.width - size : glass.left - size
+                y: glass.edge === "top" ? glass.top
+                 : glass.edge === "bottom" ? glass.top + glass.height - size : glass.top - size
+                centreRight: glass.edge === "left"
+                centreBottom: glass.edge === "top"
+            }
+            Flare {
+                size: window.flareEnd ? popup.flare : 0
+                x: glass.edge === "left" ? glass.left
+                 : glass.edge === "right" ? glass.left + glass.width - size : glass.left + glass.width
+                y: glass.edge === "top" ? glass.top
+                 : glass.edge === "bottom" ? glass.top + glass.height - size : glass.top + glass.height
+                centreRight: glass.edge !== "right"
+                centreBottom: glass.edge !== "bottom"
+            }
+        }
+
         // where the bar window is on the screen
         readonly property int barX: edge === "right" ? width - popup.bar.width : vertical ? 0 : popup.bar.inset
         readonly property int barY: edge === "bottom" ? height - popup.bar.height : vertical ? popup.bar.inset : 0

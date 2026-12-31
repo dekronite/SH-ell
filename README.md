@@ -27,12 +27,18 @@ SH-ell is a lightweight modular Wayland desktop shell built with Quickshell, QML
 
 What is included
 
-- quickshell/ - top bar, theme switcher, system stats, and IPC handlers
+- quickshell/ - top bar, default wallpaper, system stats, and IPC handlers
 - wallpaper-switcher/ - Wayland wallpaper daemon, OpenGL ES 2 carousel picker, and shader transitions
-- sh-ell-settings/ - dropdown settings app for themes, wallpapers, wallpaper-switcher options, audio, and display
+- sh-ell-settings/ - dropdown settings app for the bar, wallpapers, wallpaper-switcher options, audio, and display
 - skyline/ - weather data helper for the calendar and weather panel, which Quickshell draws
 - config/ - ready-to-use configs for Hyprland (config/hyprland/hyprland.lua) and Niri (config/niri/config.kdl)
 - nixos/ - Nix package definitions, NixOS module, and Home Manager module
+
+Appearance
+
+SH-ell has one appearance, called default: a glass bar over the bundled wallpaper (quickshell/assets/default.jpg), with accent colours taken from that picture. The wallpaper is selected on first run, when no wallpaper has been chosen yet, and copied to ~/Pictures/Wallpapers/default.jpg.
+
+The bar's transparency is opacity in bar.json, and blur turns the blur behind it on or off. Blur needs Quickshell 0.3.0 or later, and on Niri, 26.04 or later. Its strength is set by the compositor: the blur block in config/niri/config.kdl, or decoration.blur in config/hyprland/hyprland.lua.
 
 Wallpapers and settings
 
@@ -58,12 +64,13 @@ The bar reads ~/.config/sh-ell/bar.json and applies changes as soon as the file 
 | thickness, radius, spacing, padding, shadow | pixels |
 | margin | { "edge": 6, "side": 8 }, used by the floating style |
 | opacity | 0 to 1 |
-| border | { "width": 1, "color": "#rrggbb" or "" for the theme colour } |
-| colors | background, surface, text, accent, accent2, muted; "" follows the theme |
+| blur | true or false, blur behind the bar and popups |
+| border | { "width": 1, "color": "#rrggbb" or "" for the default colour } |
+| colors | background, surface, text, accent, accent2, muted; "" keeps the default colour |
 | font | { "family": "", "size": 13 } |
 | start, center, end | lists of widgets, in order |
 
-Widgets: launcher, workspaces, title, clock, media, cpu, ram, gpu, volume, theme, wallpaper, skyline, settings.
+Widgets: launcher, workspaces, title, clock, media, cpu, ram, gpu, volume, wallpaper, skyline, settings.
 
 A widget is a name, or an object with options:
 
@@ -73,7 +80,7 @@ A widget is a name, or an object with options:
 
 Popups
 
-The theme menu and Skyline (calendar and weather) grow out of the bar on whichever edge it is on. Click outside or press Escape to close them. Skyline opens from its bar widget, or with quickshell ipc call skyline toggle.
+Skyline (calendar and weather) grows out of the bar on whichever edge it is on. Click outside or press Escape to close it. It opens from its bar widget, or with quickshell ipc call skyline toggle.
 
 Skyline follows the bar's colours, opacity and font. ~/.config/skyline/config.toml sets the location, units, time format, calendar and keys; see skyline/default_config.toml.
 

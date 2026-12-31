@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 
 pub const SECTIONS: [&str; 3] = ["start", "center", "end"];
 
-pub const WIDGETS: [&str; 13] = [
-    "launcher", "workspaces", "title", "clock", "media", "cpu", "ram", "gpu", "volume", "theme",
+pub const WIDGETS: [&str; 12] = [
+    "launcher", "workspaces", "title", "clock", "media", "cpu", "ram", "gpu", "volume",
     "wallpaper", "skyline", "settings",
 ];
 
@@ -24,7 +24,8 @@ fn defaults() -> Value {
         "thickness": 40,
         "margin": { "edge": 6, "side": 8 },
         "radius": 20,
-        "opacity": 0.85,
+        "opacity": 0.4,
+        "blur": true,
         "shadow": 0,
         "border": { "width": 1, "color": "" },
         "colors": { "background": "", "surface": "", "text": "", "accent": "", "accent2": "", "muted": "" },
@@ -33,7 +34,7 @@ fn defaults() -> Value {
         "padding": 12,
         "start": ["workspaces", "title"],
         "center": ["clock"],
-        "end": ["media", "cpu", "ram", "gpu", "volume", "theme", "wallpaper", "skyline", "settings", "launcher"]
+        "end": ["media", "cpu", "ram", "gpu", "volume", "wallpaper", "skyline", "settings", "launcher"]
     })
 }
 

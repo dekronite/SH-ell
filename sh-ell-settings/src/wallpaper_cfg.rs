@@ -189,14 +189,14 @@ impl Default for WallpaperUi {
 impl Default for WallpaperTheme {
     fn default() -> Self {
         Self {
-            base: "#1a1a1a".into(),
-            surface0: "#1f1f1f".into(),
-            surface1: "#2c2c2c".into(),
-            surface2: "#3d3d3d".into(),
-            text: "#e6e6e6".into(),
-            subtext: "#a6a6a6".into(),
-            accent: "#c9c9c9".into(),
-            crust: "#141414".into(),
+            base: "#0c1d23".into(),
+            surface0: "#152d35".into(),
+            surface1: "#204351".into(),
+            surface2: "#366572".into(),
+            text: "#e3ecea".into(),
+            subtext: "#93adad".into(),
+            accent: "#8fc2c4".into(),
+            crust: "#061118".into(),
             radius: 8.0,
             opacity: 0.55,
             blur: true,
@@ -522,11 +522,5 @@ mod tests {
         let serialized = toml::to_string_pretty(&cfg).unwrap();
         let parsed: WallpaperSwitcherConfig = toml::from_str(&serialized).unwrap();
         assert_eq!(cfg, parsed);
-    }
-
-    #[test]
-    fn bundled_themes_load() {
-        let presets = crate::theme::load_theme_presets();
-        assert!(presets.len() >= 10, "expected bundled themes to load, got {}", presets.len());
     }
 }

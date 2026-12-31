@@ -98,8 +98,8 @@ hl.config({
         border_size = 2,
 
         col = {
-            active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
-            inactive_border = "rgba(595959aa)",
+            active_border   = "rgba(8fc2c4ee)",
+            inactive_border = "rgba(204351aa)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -376,13 +376,19 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("quickshell")
 end)
 
-hl.bind("SUPER + T",       hl.dsp.exec_cmd("quickshell ipc call theme next"))
 hl.bind("SUPER + W",       hl.dsp.exec_cmd("quickshell ipc call wallpaper next"))
 hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("wallpaper-switcher"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("sh -c 'pkill -x sh-ell-settings || sh-ell-settings'"))
 hl.bind("SUPER + D",       hl.dsp.exec_cmd("quickshell ipc call skyline toggle"))
 
 hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("rofi -show drun"))
+
+hl.layer_rule({
+    name = "sh-ell-bar",
+    match = { namespace = "^sh-ell-bar$" },
+    blur = true,
+    ignore_alpha = 0.2,
+})
 
 hl.layer_rule({
     name = "sh-ell-popup",

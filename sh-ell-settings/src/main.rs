@@ -3,7 +3,7 @@ mod bar_cfg;
 mod bar_page;
 mod config;
 mod ipc;
-mod theme;
+mod palette;
 mod wallpaper_cfg;
 mod widgets;
 
@@ -14,7 +14,7 @@ use eframe::egui::{self, Align2, Color32, CornerRadius, Id, Pos2, Rect, Sense, S
 use notify::RecommendedWatcher;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
-use theme::{load_theme_presets, resolve_palette, ThemePalette, ThemePreset};
+use palette::Palette;
 use wallpaper_cfg::{
     clear_thumbnail_cache, spawn_wallpaper_watcher, WallpaperEntry, WallpaperQuality,
     WallpaperSwitcherConfig, WallpaperSwitcherState, TRANSITION_KINDS,
@@ -22,7 +22,7 @@ use wallpaper_cfg::{
 use widgets::{
     alpha_c, blob_divider, body_font, icon_font, settings_blob, settings_color_hex,
     settings_dropdown, settings_group_id, settings_row, settings_slider, settings_toggle,
-    setup_nerdfont, theme_preset_tile, SettingsRowProps,
+    setup_nerdfont, SettingsRowProps,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,7 +30,7 @@ enum Tab {
     Welcome,
     General,
     Display,
-    Theme,
+    Wallpaper,
     Bar,
     Dock,
     Launcher,
@@ -47,7 +47,7 @@ impl Tab {
         Tab::Welcome,
         Tab::General,
         Tab::Display,
-        Tab::Theme,
+        Tab::Wallpaper,
         Tab::Bar,
         Tab::Dock,
         Tab::Launcher,
@@ -64,7 +64,7 @@ impl Tab {
             Tab::Welcome => "Welcome",
             Tab::General => "General",
             Tab::Display => "Display",
-            Tab::Theme => "Theme",
+            Tab::Wallpaper => "Wallpaper",
             Tab::Bar => "Bar",
             Tab::Dock => "Dock",
             Tab::Launcher => "Launcher",
@@ -82,7 +82,7 @@ impl Tab {
             Tab::Welcome => "\u{f02dc}",
             Tab::General => "\u{f0493}",
             Tab::Display => "\u{f00e0}",
-            Tab::Theme => "\u{f03d8}",
+            Tab::Wallpaper => "\u{f0e09}",
             Tab::Bar => "\u{f05b2}",
             Tab::Dock => "\u{f0baf}",
             Tab::Launcher => "\u{f0d46}",
@@ -109,8 +109,7 @@ impl Tab {
                 &("\u{f0570}", "Widgets"),
                 &("\u{f033e}", "Lock screen"),
             ],
-            Tab::Theme => &[
-                &("\u{f03d8}", "Appearance"),
+            Tab::Wallpaper => &[
                 &("\u{f0e09}", "Wallpapers"),
                 &("\u{f0493}", "Wallpaper Switcher"),
             ],
@@ -127,7 +126,6 @@ struct SettingsApp {
     bar_dirty_at: Option<Instant>,
     wallpaper_cfg: WallpaperSwitcherConfig,
     wallpaper_state: WallpaperSwitcherState,
-    presets: Vec<ThemePreset>,
     wallpapers: Vec<WallpaperEntry>,
     wallpaper_filter: String,
     active_wallpaper: String,
@@ -149,13 +147,7 @@ struct SettingsApp {
 impl SettingsApp {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
         setup_nerdfont(&cc.egui_ctx);
-        let mut cfg = load_config();
-        let presets = load_theme_presets();
-        if let Some(idx) = ipc::read_active_qs_theme_idx() {
-            if let Some(p) = presets.iter().find(|p| p.quickshell_idx == Some(idx)) {
-                cfg.theme.active_preset = p.name.clone();
-            }
-        }
+        let cfg = load_config();
         let wallpaper_cfg = WallpaperSwitcherConfig::load();
         let wallpaper_state = WallpaperSwitcherState::load();
         let wallpapers = wallpaper_cfg.list_wallpapers();
@@ -174,7 +166,6 @@ impl SettingsApp {
             bar_dirty_at: None,
             wallpaper_cfg,
             wallpaper_state,
-            presets,
             wallpapers,
             wallpaper_filter: String::new(),
             active_wallpaper,
@@ -182,7 +173,7 @@ impl SettingsApp {
             new_cmd_input: String::new(),
             wp_dirty_at: None,
             status_msg: None,
-            active_tab: Tab::Theme,
+            active_tab: Tab::Wallpaper,
             sub_tab: 0,
             search: String::new(),
             highlight_id: String::new(),
@@ -262,7 +253,7 @@ fn parse_csv_keys(s: &str) -> Vec<String> {
 
 fn keybind_row(
     ui: &mut egui::Ui,
-    pal: &ThemePalette,
+    pal: &Palette,
     r: f32,
     hl: &str,
     id: &str,
@@ -335,14 +326,10 @@ impl eframe::App for SettingsApp {
         }
 
         let dt = ctx.input(|i| i.stable_dt).min(0.05);
-        let pal = resolve_palette(&self.presets, &self.cfg.theme.active_preset, &self.cfg.theme.mode);
-        let r = self.cfg.theme.border_radius;
+        let pal = Palette::DEFAULT;
+        let r = self.cfg.appearance.border_radius;
 
-        let mut vis = if self.cfg.theme.mode == "light" {
-            egui::Visuals::light()
-        } else {
-            egui::Visuals::dark()
-        };
+        let mut vis = egui::Visuals::dark();
         vis.panel_fill = alpha_c(pal.base, 0.75);
         vis.window_fill = alpha_c(pal.base, 0.75);
         vis.widgets.noninteractive.bg_fill = alpha_c(pal.surface0, 0.85);
@@ -543,7 +530,7 @@ impl eframe::App for SettingsApp {
                             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                         }
                         if let Some((msg, _)) = &self.status_msg {
-                            ui.label(egui::RichText::new(msg).font(body_font(11.0)).color(pal.green));
+                            ui.label(egui::RichText::new(msg).font(body_font(11.0)).color(pal.mauve));
                         }
                     });
                 });
@@ -560,10 +547,9 @@ impl eframe::App for SettingsApp {
                     }
 
                     match self.active_tab {
-                        Tab::Theme => match self.sub_tab {
-                            1 => self.render_wallpapers(ui, &pal, r, &hl),
-                            2 => self.render_wallpaper_switcher_config(ui, &pal, r, dt, &hl),
-                            _ => self.render_theme_appearance(ui, &pal, r, dt, &hl, &mut dirty_shell),
+                        Tab::Wallpaper => match self.sub_tab {
+                            1 => self.render_wallpaper_switcher_config(ui, &pal, r, dt, &hl),
+                            _ => self.render_wallpapers(ui, &pal, r, &hl),
                         },
                         Tab::General => {
                             if self.sub_tab == 1 {
@@ -606,7 +592,7 @@ impl eframe::App for SettingsApp {
                         }
                         Tab::Bar => {
                             if let Some(e) = &self.bar.error {
-                                ui.label(egui::RichText::new(e).font(body_font(13.0)).color(pal.red));
+                                ui.label(egui::RichText::new(e).font(body_font(13.0)).color(pal.text));
                                 ui.label("Fix the file to edit it here; it has been left as it is.");
                             } else {
                                 let was_dirty = self.bar.dirty;
@@ -668,7 +654,7 @@ impl eframe::App for SettingsApp {
                 ipc::apply_audio(&self.cfg.audio);
             }
             if dirty_shell {
-                ipc::apply_shell_reload(&self.cfg);
+                ipc::apply_shell_reload();
             }
         }
         self.anim.request_repaint_if_active(ctx);
@@ -676,7 +662,7 @@ impl eframe::App for SettingsApp {
 }
 
 impl SettingsApp {
-    fn render_search(&mut self, ui: &mut egui::Ui, pal: &ThemePalette, r: f32, q: &str) {
+    fn render_search(&mut self, ui: &mut egui::Ui, pal: &Palette, r: f32, q: &str) {
         ui.label(
             egui::RichText::new(format!("Search results for: {}", self.search))
                 .font(body_font(17.0))
@@ -685,66 +671,59 @@ impl SettingsApp {
         );
         let hits: &[(&str, &str, Tab, usize, &str)] = &[
             (
-                "qs_themes",
-                "Quickshell Bar & Shell Themes",
-                Tab::Theme,
-                0,
-                "Mojave Night, Tokyo Ghoul, Dracula, Frostwood, Catppuccin, Sync Wallpaper Switcher",
-            ),
-            (
                 "wp_list",
                 "Wallpaper Browser & Favorites",
-                Tab::Theme,
-                1,
+                Tab::Wallpaper,
+                0,
                 "Browse images and videos, apply wallpaper, toggle favorites",
             ),
             (
                 "sw_dirs",
                 "Wallpaper Directories",
-                Tab::Theme,
-                2,
+                Tab::Wallpaper,
+                1,
                 "Folders to scan for wallpapers, on_change commands, set_command",
             ),
             (
                 "sw_transition",
                 "Wallpaper Transitions & Animations",
-                Tab::Theme,
-                2,
+                Tab::Wallpaper,
+                1,
                 "fade, wipe, circle, swipe, paint, wave, blinds, clock, hex, ink, speed",
             ),
             (
                 "sw_ui",
                 "Wallpaper Picker UI & Online Search",
-                Tab::Theme,
-                2,
+                Tab::Wallpaper,
+                1,
                 "Wallhaven online search, close on apply, font size, UI scale",
             ),
             (
-                "sw_theme",
+                "sw_look",
                 "Wallpaper Picker Blur, Shadows & Palette",
-                Tab::Theme,
-                2,
+                Tab::Wallpaper,
+                1,
                 "Toolbar blur, card shadows, opacity, dim, border radius, hex colors",
             ),
             (
                 "sw_layout",
                 "Wallpaper Carousel Layout",
-                Tab::Theme,
-                2,
+                Tab::Wallpaper,
+                1,
                 "Card width, card height, skew slant",
             ),
             (
                 "sw_thumbs",
                 "Wallpaper Thumbnails & Performance",
-                Tab::Theme,
-                2,
+                Tab::Wallpaper,
+                1,
                 "Thumbnail quality low balanced high, cache limit, decode threads",
             ),
             (
                 "sw_keys",
                 "Wallpaper Picker Keybindings",
-                Tab::Theme,
-                2,
+                Tab::Wallpaper,
+                1,
                 "Customize left, right, apply, close, favorite, random, search shortcuts",
             ),
             (
@@ -801,93 +780,7 @@ impl SettingsApp {
         }
     }
 
-    fn render_theme_appearance(
-        &mut self,
-        ui: &mut egui::Ui,
-        pal: &ThemePalette,
-        r: f32,
-        dt: f32,
-        hl: &str,
-        dirty_shell: &mut bool,
-    ) {
-        ui.horizontal(|ui| {
-            ui.label(
-                egui::RichText::new("Quickshell & Shell Themes")
-                    .font(body_font(20.0))
-                    .strong()
-                    .color(pal.text),
-            );
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button("Sync Active Theme to Switcher").clicked() {
-                    pal.apply_to_wallpaper_switcher(&mut self.wallpaper_cfg.theme);
-                    self.flush_wp_now();
-                }
-            });
-        });
-
-        settings_blob(ui, pal, r, 1.0, |ui| {
-            settings_row(
-                ui,
-                pal,
-                r,
-                1.0,
-                rp(
-                    "sync_sw",
-                    "\u{f03d8}",
-                    "Auto-sync Theme to Wallpaper Switcher",
-                    "Apply selected SH-ell theme colors to ~/.config/wallpaper-switcher/config.toml",
-                    hl,
-                ),
-                |ui| {
-                    if settings_toggle(
-                        ui,
-                        &mut self.anim,
-                        pal,
-                        "sync_sw_tgl",
-                        &mut self.cfg.theme.sync_wallpaper_switcher,
-                        dt,
-                    ) {
-                        *dirty_shell = true;
-                        if self.cfg.theme.sync_wallpaper_switcher {
-                            pal.apply_to_wallpaper_switcher(&mut self.wallpaper_cfg.theme);
-                            self.flush_wp_now();
-                        }
-                    }
-                },
-            );
-        });
-
-        egui::Frame::new()
-            .fill(alpha_c(pal.surface0, 0.4))
-            .corner_radius(CornerRadius::same(r as u8))
-            .inner_margin(egui::Margin::same(12))
-            .show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing = Vec2::new(8.0, 8.0);
-                    let mut picked: Option<(String, Option<usize>, ThemePalette)> = None;
-                    for preset in &self.presets {
-                        let sel = self.cfg.theme.active_preset.eq_ignore_ascii_case(&preset.name);
-                        if theme_preset_tile(ui, pal, preset, sel, r) {
-                            picked = Some((preset.name.clone(), preset.quickshell_idx, preset.palette));
-                        }
-                    }
-                    if let Some((name, qs_idx, new_pal)) = picked {
-                        self.cfg.theme.active_preset = name;
-                        if let Some(idx) = qs_idx {
-                            ipc::set_quickshell_theme(idx);
-                            self.refresh_wallpapers();
-                        }
-                        if self.cfg.theme.sync_wallpaper_switcher {
-                            new_pal.apply_to_wallpaper_switcher(&mut self.wallpaper_cfg.theme);
-                            self.flush_wp_now();
-                        }
-                        *dirty_shell = true;
-                    }
-                });
-            });
-    }
-
-    fn render_wallpapers(&mut self, ui: &mut egui::Ui, pal: &ThemePalette, r: f32, hl: &str) {
+    fn render_wallpapers(&mut self, ui: &mut egui::Ui, pal: &Palette, r: f32, hl: &str) {
         ui.horizontal(|ui| {
             ui.label(
                 egui::RichText::new("Wallpaper Switcher")
@@ -906,7 +799,7 @@ impl SettingsApp {
                     self.refresh_wallpapers();
                 }
                 if ui.button("Switcher Settings").clicked() {
-                    self.sub_tab = 2;
+                    self.sub_tab = 1;
                 }
             });
         });
@@ -984,7 +877,7 @@ impl SettingsApp {
     fn render_wallpaper_switcher_config(
         &mut self,
         ui: &mut egui::Ui,
-        pal: &ThemePalette,
+        pal: &Palette,
         r: f32,
         dt: f32,
         hl: &str,
@@ -1296,7 +1189,7 @@ impl SettingsApp {
                 pal,
                 r,
                 1.0,
-                rp("sw_theme", "\u{f03d8}", "Toolbar Blur", "Native compositor blur (Niri 26.04+) or blurred backdrop", hl),
+                rp("sw_look", "\u{f03d8}", "Toolbar Blur", "Native compositor blur (Niri 26.04+) or blurred backdrop", hl),
                 |ui| {
                     if settings_toggle(ui, &mut self.anim, pal, "sw_blur_tgl", &mut self.wallpaper_cfg.theme.blur, dt) {
                         self.flush_wp_now();
@@ -1492,7 +1385,7 @@ impl SettingsApp {
     fn render_audio(
         &mut self,
         ui: &mut egui::Ui,
-        pal: &ThemePalette,
+        pal: &Palette,
         r: f32,
         dt: f32,
         hl: &str,
@@ -1580,7 +1473,7 @@ impl SettingsApp {
     fn render_display(
         &mut self,
         ui: &mut egui::Ui,
-        pal: &ThemePalette,
+        pal: &Palette,
         r: f32,
         dt: f32,
         hl: &str,

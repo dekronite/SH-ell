@@ -35,25 +35,12 @@
         }
       }
     },
-    "theme": {
+    "appearance": {
       "type": "object",
       "additionalProperties": true,
       "properties": {
         "fontFamily": { "type": "string", "default": "Adwaita Mono" },
-        "borderRadius": { "type": "integer", "minimum": 0, "maximum": 64, "default": 10 },
-        "elementOpacity": { "type": "integer", "minimum": 0, "maximum": 100, "default": 100 },
-        "blurBackground": { "type": "boolean", "default": false },
-        "blurStyle": { "type": "string", "enum": ["blur", "liquid"], "default": "blur" },
-        "christmasDecorations": { "type": "boolean", "default": false },
-        "activePreset": { "type": "string", "default": "Matugen" },
-        "matugen": { "type": "boolean", "default": true },
-        "mode": { "type": "string", "enum": ["dark", "light"], "default": "dark" },
-        "schemeType": { "type": "string", "default": "tonal_spot" },
-        "apps": { "type": "array", "items": { "type": "string" } },
-        "colors": {
-          "type": "object",
-          "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
-        }
+        "borderRadius": { "type": "integer", "minimum": 0, "maximum": 64, "default": 10 }
       }
     },
     "display": {

@@ -1,3 +1,4 @@
+import Quickshell
 import QtQuick
 
 // Bar background. Drawn as if the bar were on top, then mapped to the real edge.
@@ -13,6 +14,43 @@ Canvas {
         joint, body.x, body.y, body.width, body.height]
 
     onWatchedChanged: requestPaint()
+
+    // what the compositor blurs: the same outline as the one painted below
+    readonly property Region blurRegion: Region {
+        id: blur
+        readonly property string edge: Config.position
+        readonly property bool concave: Config.style === "concave"
+        readonly property bool floating: Config.style === "floating"
+        readonly property int corner: concave ? 0 : Math.min(Config.radius, Config.thickness / 2)
+        readonly property int flare: concave ? Config.radius : 0
+
+        item: root.body
+        // attached bars are square against the screen edge
+        topLeftRadius: floating || (edge !== "top" && edge !== "left") ? corner : 0
+        topRightRadius: floating || (edge !== "top" && edge !== "right") ? corner : 0
+        bottomLeftRadius: floating || (edge !== "bottom" && edge !== "left") ? corner : 0
+        bottomRightRadius: floating || (edge !== "bottom" && edge !== "right") ? corner : 0
+
+        // the inverted corners at both ends of a concave bar
+        Flare {
+            size: blur.flare
+            x: blur.edge === "left" ? root.body.x + root.body.width
+             : blur.edge === "right" ? root.body.x - size : root.body.x
+            y: blur.edge === "top" ? root.body.y + root.body.height
+             : blur.edge === "bottom" ? root.body.y - size : root.body.y
+            centreRight: blur.edge !== "right"
+            centreBottom: blur.edge !== "bottom"
+        }
+        Flare {
+            size: blur.flare
+            x: blur.edge === "left" ? root.body.x + root.body.width
+             : blur.edge === "right" ? root.body.x - size : root.body.x + root.body.width - size
+            y: blur.edge === "top" ? root.body.y + root.body.height
+             : blur.edge === "bottom" ? root.body.y - size : root.body.y + root.body.height - size
+            centreRight: blur.edge === "left"
+            centreBottom: blur.edge === "top"
+        }
+    }
 
     onPaint: {
         const ctx = getContext("2d")

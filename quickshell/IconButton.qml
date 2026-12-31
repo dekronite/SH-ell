@@ -19,7 +19,6 @@ Rectangle {
     BarText {
         anchors.centerIn: parent
         text: root.glyph
-        color: Config.accent
     }
 
     MouseArea {

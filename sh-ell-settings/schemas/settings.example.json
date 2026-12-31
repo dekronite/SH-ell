@@ -34,16 +34,9 @@
       "right": ["tray", ["kb", "wifi", "bt", "vol", "bat"]]
     }
   },
-  "theme": {
+  "appearance": {
     "fontFamily": "Adwaita Mono",
-    "borderRadius": 10,
-    "elementOpacity": 100,
-    "blurBackground": false,
-    "blurStyle": "blur",
-    "activePreset": "Matugen",
-    "matugen": true,
-    "mode": "dark",
-    "apps": ["cava", "gtk", "kitty", "qt"]
+    "borderRadius": 10
   },
   "audio": {
     "preset": "Flat",

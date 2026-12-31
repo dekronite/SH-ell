@@ -8,7 +8,8 @@ use std::sync::mpsc;
 #[serde(default, rename_all = "camelCase")]
 pub struct ShEllConfig {
     pub general: GeneralConfig,
-    pub theme: ThemeConfig,
+    #[serde(alias = "theme")]
+    pub appearance: AppearanceConfig,
     pub bar: BarConfig,
     pub dock: DockConfig,
     pub display: DisplayConfig,
@@ -30,14 +31,9 @@ pub struct GeneralConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
-pub struct ThemeConfig {
+pub struct AppearanceConfig {
     pub font_family: String,
     pub border_radius: f32,
-    pub active_preset: String,
-    pub matugen: bool,
-    pub sync_wallpaper_switcher: bool,
-    pub mode: String,
-    pub scheme_type: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -111,14 +107,9 @@ impl Default for ShEllConfig {
                 weather_unit: "metric".into(),
                 touchpad_swipe: true,
             },
-            theme: ThemeConfig {
+            appearance: AppearanceConfig {
                 font_family: "Adwaita Mono".into(),
                 border_radius: 10.0,
-                active_preset: "Mojave Night".into(),
-                matugen: false,
-                sync_wallpaper_switcher: false,
-                mode: "dark".into(),
-                scheme_type: "scheme-tonal-spot".into(),
             },
             bar: BarConfig {
                 position: "top".into(),
@@ -157,7 +148,7 @@ impl Default for ShEllConfig {
     }
 }
 impl Default for GeneralConfig { fn default() -> Self { ShEllConfig::default().general } }
-impl Default for ThemeConfig { fn default() -> Self { ShEllConfig::default().theme } }
+impl Default for AppearanceConfig { fn default() -> Self { ShEllConfig::default().appearance } }
 impl Default for BarConfig { fn default() -> Self { ShEllConfig::default().bar } }
 impl Default for DockConfig { fn default() -> Self { ShEllConfig::default().dock } }
 impl Default for DisplayConfig { fn default() -> Self { ShEllConfig::default().display } }

@@ -11,11 +11,6 @@ Singleton {
         Quickshell.execDetached(["wallpaper-switcher", "random"])
     }
 
-    function pair(file) {
-        if (!file) return
-        set(file)
-    }
-
     function open() {
         Quickshell.execDetached(["wallpaper-switcher"])
     }

@@ -1,18 +1,18 @@
 //! The Bar page: every key of bar.json.
 
 use crate::bar_cfg::{BarFile, SECTIONS, WIDGETS};
-use crate::theme::{parse_hex, ThemePalette};
+use crate::palette::{parse_hex, Palette};
 use crate::widgets::{
     blob_divider, body_font, settings_blob, settings_row, SettingsRowProps,
 };
 use eframe::egui::{self, Ui};
 use serde_json::{json, Value};
 
-fn heading(ui: &mut Ui, pal: &ThemePalette, text: &str) {
+fn heading(ui: &mut Ui, pal: &Palette, text: &str) {
     ui.label(egui::RichText::new(text).font(body_font(20.0)).strong().color(pal.text));
 }
 
-fn row(ui: &mut Ui, pal: &ThemePalette, r: f32, title: &str, desc: &str, control: impl FnOnce(&mut Ui)) {
+fn row(ui: &mut Ui, pal: &Palette, r: f32, title: &str, desc: &str, control: impl FnOnce(&mut Ui)) {
     let props = SettingsRowProps {
         id: title,
         icon: "",
@@ -85,14 +85,14 @@ fn is_colour(s: &str) -> bool {
     }
 }
 
-/// "" means the theme's colour.
-fn colour(ui: &mut Ui, pal: &ThemePalette, bar: &mut BarFile, key: &str) {
+/// "" means the default colour.
+fn colour(ui: &mut Ui, pal: &Palette, bar: &mut BarFile, key: &str) {
     let current = bar.get(key).as_str().unwrap_or("").to_string();
     // the row lays controls out from the right
-    if ui.add_enabled(!current.is_empty(), egui::Button::new("Theme")).clicked() {
+    if ui.add_enabled(!current.is_empty(), egui::Button::new("Default")).clicked() {
         bar.set(key, "".into());
     }
-    if let Some(text) = text_field(ui, egui::Id::new(key), &current, "theme", 80.0, is_colour) {
+    if let Some(text) = text_field(ui, egui::Id::new(key), &current, "default", 80.0, is_colour) {
         bar.set(key, text.into());
     }
     // the picker edits #rrggbb only; other forms stay as typed
@@ -103,7 +103,7 @@ fn colour(ui: &mut Ui, pal: &ThemePalette, bar: &mut BarFile, key: &str) {
     }
 }
 
-pub fn appearance(ui: &mut Ui, pal: &ThemePalette, r: f32, bar: &mut BarFile) {
+pub fn appearance(ui: &mut Ui, pal: &Palette, r: f32, bar: &mut BarFile) {
     heading(ui, pal, "Bar");
     settings_blob(ui, pal, r, 1.0, |ui| {
         row(ui, pal, r, "Position", "Screen edge", |ui| {
@@ -113,13 +113,19 @@ pub fn appearance(ui: &mut Ui, pal: &ThemePalette, r: f32, bar: &mut BarFile) {
         row(ui, pal, r, "Style", "attached is square against the edge, concave has inverted corners", |ui| {
             choice(ui, bar, "style", &["floating", "attached", "concave"])
         });
+        row(ui, pal, r, "Blur", "Blur behind the bar; the compositor sets its strength", |ui| {
+            let mut on = bar.get("blur").as_bool().unwrap_or(true);
+            if ui.checkbox(&mut on, "").changed() {
+                bar.set("blur", on.into());
+            }
+        });
         let sliders: [(&str, &str, &str, f64, f64, usize); 10] = [
             ("length", "Length", "Share of the screen edge", 0.2, 1.0, 2),
             ("thickness", "Thickness", "Pixels", 24.0, 120.0, 0),
             ("margin.edge", "Edge margin", "Gap to the screen edge, floating style", 0.0, 200.0, 0),
             ("margin.side", "Side margin", "Gap at both ends, floating style", 0.0, 500.0, 0),
             ("radius", "Corner radius", "Pixels", 0.0, 60.0, 0),
-            ("opacity", "Opacity", "Background opacity", 0.0, 1.0, 2),
+            ("opacity", "Opacity", "Background opacity, lower is more see-through", 0.0, 1.0, 2),
             ("shadow", "Shadow", "Size in pixels, 0 is flat", 0.0, 40.0, 0),
             ("border.width", "Border width", "Pixels", 0.0, 8.0, 0),
             ("spacing", "Spacing", "Between widgets", 0.0, 80.0, 0),
@@ -145,7 +151,7 @@ pub fn appearance(ui: &mut Ui, pal: &ThemePalette, r: f32, bar: &mut BarFile) {
 
     heading(ui, pal, "Colours");
     settings_blob(ui, pal, r, 1.0, |ui| {
-        row(ui, pal, r, "Border", "#rrggbb, or follow the theme", |ui| colour(ui, pal, bar, "border.color"));
+        row(ui, pal, r, "Border", "#rrggbb, or the default colour", |ui| colour(ui, pal, bar, "border.color"));
         for (key, title) in [
             ("colors.background", "Background"),
             ("colors.surface", "Surface"),
@@ -155,7 +161,7 @@ pub fn appearance(ui: &mut Ui, pal: &ThemePalette, r: f32, bar: &mut BarFile) {
             ("colors.muted", "Muted"),
         ] {
             blob_divider(ui, pal);
-            row(ui, pal, r, title, "#rrggbb, or follow the theme", |ui| colour(ui, pal, bar, key));
+            row(ui, pal, r, title, "#rrggbb, or the default colour", |ui| colour(ui, pal, bar, key));
         }
     });
 }
@@ -206,7 +212,7 @@ fn options(ui: &mut Ui, section: &str, index: usize, name: &str, widget: &Value,
     }
 }
 
-pub fn widgets(ui: &mut Ui, pal: &ThemePalette, r: f32, bar: &mut BarFile) {
+pub fn widgets(ui: &mut Ui, pal: &Palette, r: f32, bar: &mut BarFile) {
     for (s, &section) in SECTIONS.iter().enumerate() {
         heading(ui, pal, ["Start", "Center", "End"][s]);
         let list = bar.widgets(section);

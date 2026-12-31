@@ -13,7 +13,6 @@ Ready-to-use compositor configurations pre-wired with **SH-ell** (`quickshell`, 
 | --- | --- | --- |
 | Open `wallpaper-switcher` picker | `Super + Shift + W` | `Mod + Shift + W` |
 | Random wallpaper | `Super + W` | `Mod + W` |
-| Next theme | `Super + T` | `Mod + T` |
 | Toggle `sh-ell-settings` | `Super + Shift + S` | `Mod + Shift + S` |
 | Toggle `skyline` | `Super + D` | `Mod + D` |
 | App launcher (`rofi`) | `Super + Space` | `Mod + Space` |

@@ -1,19 +1,15 @@
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Wayland
 import QtQuick
 
 Scope {
     Process {
         id: wallpaperDaemon
-        command: ["wallpaper-switcher", "daemon"]
+        command: ["sh", Qt.resolvedUrl("scripts/start-wallpaper.sh").toString().replace("file://", ""),
+                  Qt.resolvedUrl("assets/default.jpg").toString().replace("file://", "")]
         running: true
-    }
-
-    IpcHandler {
-        target: "theme"
-        function next(): void { Theme.next() }
-        function set(index: int): void { Theme.set(index) }
     }
 
     IpcHandler {
@@ -94,8 +90,11 @@ Scope {
             exclusiveZone: Config.thickness
             color: "transparent"
             mask: Region { item: body }
+            WlrLayershell.namespace: "sh-ell-bar"
+            BackgroundEffect.blurRegion: Config.blur ? shape.blurRegion : null
 
             BarShape {
+                id: shape
                 anchors.fill: parent
                 body: body
                 joint: win.joint && win.joint.name === win.openPopup ? win.joint : null

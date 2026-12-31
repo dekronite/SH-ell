@@ -64,16 +64,16 @@ section!(Ui {
 });
 
 section!(
-    /// Colours are sampled from the reference recording.
+    /// Colours match the shell's default appearance.
     Theme {
-        base: String = "#1a1a1a".into(),
-        surface0: String = "#1f1f1f".into(),
-        surface1: String = "#2c2c2c".into(),
-        surface2: String = "#3d3d3d".into(),
-        text: String = "#e6e6e6".into(),
-        subtext: String = "#a6a6a6".into(),
-        accent: String = "#c9c9c9".into(),
-        crust: String = "#141414".into(),
+        base: String = "#0c1d23".into(),
+        surface0: String = "#152d35".into(),
+        surface1: String = "#204351".into(),
+        surface2: String = "#366572".into(),
+        text: String = "#e3ecea".into(),
+        subtext: String = "#93adad".into(),
+        accent: String = "#8fc2c4".into(),
+        crust: String = "#061118".into(),
         radius: f32 = 8.0,
         /// Toolbar tint; lower shows more of the blur behind it.
         opacity: f32 = 0.55,

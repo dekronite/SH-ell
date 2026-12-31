@@ -25,14 +25,14 @@ online_search = true
 close_on_apply = false
 
 [theme]
-base = "#1a1a1a"
-surface0 = "#1f1f1f"
-surface1 = "#2c2c2c"
-surface2 = "#3d3d3d"
-text = "#e6e6e6"
-subtext = "#a6a6a6"
-accent = "#c9c9c9"
-crust = "#141414"
+base = "#0c1d23"
+surface0 = "#152d35"
+surface1 = "#204351"
+surface2 = "#366572"
+text = "#e3ecea"
+subtext = "#93adad"
+accent = "#8fc2c4"
+crust = "#061118"
 radius = 8.0
 opacity = 0.55 # toolbar tint over the blur
 blur = true
